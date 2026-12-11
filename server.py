@@ -66,12 +66,14 @@ RESERVED_USERNAMES = {
 THEMES = {"emerald", "crimson", "aurora", "champagne", "candy"}
 ORNAMENT_STYLES = {"classic", "candy", "ice", "starlight"}
 TOPPERS = {"star", "snowflake", "comet"}
+FIREWORK_STYLES = {"gold", "rainbow", "ice", "candy", "aurora"}
 DEFAULT_TREE = {
     "theme": "emerald",
     "ornamentStyle": "classic",
     "topper": "star",
     "glow": 0.76,
     "snow": 0.55,
+    "fireworkStyle": "rainbow",
     "tagline": "愿你所求皆如愿，所行化坦途",
     "ornaments": [],
 }
@@ -349,6 +351,9 @@ def public_tree(raw) -> dict:
     topper = raw.get("topper")
     if topper in TOPPERS:
         tree["topper"] = topper
+    firework = raw.get("fireworkStyle")
+    if firework in FIREWORK_STYLES:
+        tree["fireworkStyle"] = firework
     tree["glow"] = clamp_float(raw.get("glow"), 0.15, 1.0, DEFAULT_TREE["glow"])
     tree["snow"] = clamp_float(raw.get("snow"), 0.0, 1.0, DEFAULT_TREE["snow"])
     tree["tagline"] = clean_text(raw.get("tagline"), 54, default=DEFAULT_TREE["tagline"])

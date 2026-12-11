@@ -18,7 +18,13 @@
 <canvas id="scene" aria-label="3D 圣诞树场景"></canvas>
 <div class="atmosphere" aria-hidden="true"></div>
 <canvas id="snowFx" aria-hidden="true"></canvas>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
 <canvas id="handCanvas" aria-hidden="true"></canvas>
+<div id="screenFlash" class="screen-flash" aria-hidden="true"></div>
+<div id="starAim" class="star-aim is-hidden" aria-hidden="true">
+  <div class="star-aim-ring"></div>
+  <span id="starAimText">保持指向</span>
+</div>
 
 <header class="topbar">
   <a class="brand" href="/" id="brandHome" aria-label="NOËL 星愿圣诞树">
@@ -195,6 +201,11 @@
       <div class="setting-group">
         <div class="setting-label"><b>树顶</b><small>TOPPER</small></div>
         <div class="seg" id="topperGrid"></div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label"><b>烟花色系</b><small>FIREWORKS</small></div>
+        <div class="theme-grid" id="fireworkGrid"></div>
+        <button class="text-link" id="btnTestFireworks" type="button" style="margin-top:9px">试放一束 →</button>
       </div>
       <div class="setting-group">
         <div class="setting-label"><b>粒子光晕</b><small>GLOW</small></div>

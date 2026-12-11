@@ -362,9 +362,20 @@ try {
     return { fastWaveFired: fired, slowMoveFired: n.state.hand.waveUntil > 0 };
   })()`);
 
+  await cdp.evaluate(`(() => {
+    document.querySelectorAll('.modal.open').forEach((node) => node.classList.remove('open'));
+    document.querySelector('#studio')?.classList.remove('open');
+    document.body.classList.remove('studio-open');
+    return true;
+  })()`);
+  await sleep(500);
   await cdp.evaluate(`window.__NOEL__.igniteStar(); window.__NOEL__.toggleSnowStorm(); true`);
   await sleep(1600);
   const effectsShot = await cdp.screenshot('04-star-snow.png');
+
+  await cdp.evaluate(`window.__NOEL__.triggerFireworks(); true`);
+  await sleep(850);
+  const fireworksShot = await cdp.screenshot('08-fireworks.png');
 
   await cdp.evaluate(`document.querySelector('#btnStartCamera').click(); true`);
   let cameraState = null;
@@ -393,7 +404,7 @@ try {
     pageErrors: await cdp.evaluate('window.__pageErrors || []'),
     consoleErrors: cdp.errors,
     console: cdp.console.filter((item) => item.type !== 'log').slice(-30),
-    screenshots: { landing, ownShot, studioShot, socialShot, effectsShot, cameraShot },
+    screenshots: { landing, ownShot, studioShot, socialShot, effectsShot, fireworksShot, cameraShot },
   };
   fs.writeFileSync(path.join(ARTIFACTS, 'browser-check.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));

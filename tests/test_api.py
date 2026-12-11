@@ -194,6 +194,7 @@ class NoelApiTest(unittest.TestCase):
             "topper": "snowflake",
             "glow": 0.55,
             "snow": 0.9,
+            "fireworkStyle": "aurora",
             "tagline": "今晚的雪只为你下",
             "ornaments": [
                 {"type": "photo", "url": photo_url, "u": 0.3, "v": 0.55, "scale": 1.1},
@@ -202,6 +203,7 @@ class NoelApiTest(unittest.TestCase):
         }})
         self.assertEqual(status, 200, body)
         self.assertEqual(body["tree"]["theme"], "aurora")
+        self.assertEqual(body["tree"]["fireworkStyle"], "aurora")
         self.assertEqual(len(body["tree"]["ornaments"]), 2)
 
         bob = Client(self.base)

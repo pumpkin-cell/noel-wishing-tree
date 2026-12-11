@@ -40,6 +40,7 @@ const DEFAULT_TREE = {
   topper: 'star',
   glow: 0.76,
   snow: 0.55,
+  fireworkStyle: 'rainbow',
   tagline: '愿你所求皆如愿，所行化坦途',
   ornaments: [],
 };
@@ -84,6 +85,15 @@ const TOPPERS = {
   snowflake: { label: '冰晶雪花', glyph: '❄' },
   comet: { label: '流星彗尾', glyph: '☄' },
 };
+
+const FIREWORK_STYLES = {
+  gold: { label: '金红', colors: ['#ffd479', '#ffb347', '#fff0c2', '#ff8a3d', '#ffffff'] },
+  rainbow: { label: '彩虹', colors: ['#ff5c7a', '#ffd479', '#68ffb0', '#64c8ff', '#c58bff', '#ffffff'] },
+  ice: { label: '冰蓝', colors: ['#b9e7ff', '#ffffff', '#7ed8ff', '#b49bff', '#6fdcff'] },
+  candy: { label: '糖果', colors: ['#ff9cc2', '#ff5c7a', '#8dffd8', '#ffd479', '#ffffff'] },
+  aurora: { label: '极光', colors: ['#67f5b3', '#6fdcff', '#b49bff', '#ffd479', '#d8fff0'] },
+};
+const STAR_PALETTE = ['#fff8dd', '#ffd479', '#ffffff', '#ffb347', '#fff0c2'];
 
 const BASE_Y = -3.05;
 const TREE_H = 7.75;
@@ -285,6 +295,10 @@ const state = {
     motion: { x: '', y: '', xAt: 0, yAt: 0 },
     velocity: { x: 0, y: 0 },
     lastPalm: null,
+    roll: 0,
+    rollBase: 0,
+    rollSamples: [],
+    rollReady: false,
     starHold: 0,
     starNear: false,
     lastUiCheck: 0,
@@ -300,6 +314,7 @@ const state = {
   },
   sceneReady: false,
   starLit: false,
+  starAimUntil: 0,
   snowStorm: false,
   pointerMoved: 0,
   lastFatal: 0,
@@ -361,6 +376,7 @@ const sceneState = {
   starLit: false,
   snowLevel: 0,
   explosion: null,
+  explosions: [],
   shockwave: null,
   time: 0,
   textureCache: new Map(),
@@ -1365,6 +1381,17 @@ function buildStar() {
   group.add(light);
   sceneState.starLight = light;
 
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.015, 0.34, 10, 18, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0xffedba, transparent: true, opacity: 0, side: THREE.DoubleSide,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    }),
+  );
+  beam.position.y = 4.7;
+  group.add(beam);
+  sceneState.starBeam = beam;
+
   if (sceneState.starLit) sceneState.starPower = 1;
 }
 
@@ -1519,23 +1546,30 @@ function igniteStar({ silent = false } = {}) {
   const wasLit = sceneState.starLit;
   sceneState.starLit = true;
   state.starLit = true;
-  sceneState.starPower = 1;
+  sceneState.starPower = 1.35;
+  state.starAimUntil = nowMs() + 1100;
+  sceneState.starAimGlow = 1;
   const origin = starWorldPosition();
-  triggerExplosion(origin, true);
+  triggerExplosion(origin, true, STAR_PALETTE);
   triggerShockwave(origin);
+  flashScreen();
+  launch2DFireworks(3, { x: sceneState.starScreen.x, y: sceneState.starScreen.y }, STAR_PALETTE);
   playChime(wasLit ? 523.25 : 659.25);
   if (!silent) showToast(wasLit ? '星星再次亮起，整棵树都听见了' : '伯利恒之星亮了 · 愿望正在升空');
-  if (sceneState.starLight) sceneState.starLight.intensity = 60;
+  if (sceneState.starLight) sceneState.starLight.intensity = 90;
 }
 
-function triggerExplosion(origin, golden = false) {
+function triggerExplosion(origin, golden = false, palette = null) {
   if (!sceneState.sceneReady) return;
-  const count = isMobile ? 260 : 520;
+  const count = isMobile ? 420 : 900;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const velocities = new Float32Array(count * 3);
   const theme = THEMES[state.tree.theme] || THEMES.emerald;
   const color = new THREE.Color();
+  const chosen = Array.isArray(palette) && palette.length
+    ? palette
+    : (golden ? STAR_PALETTE : [theme.accent, '#fff0c2', theme.css, '#ffffff']);
   for (let i = 0; i < count; i++) {
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
@@ -1546,11 +1580,7 @@ function triggerExplosion(origin, golden = false) {
     positions[i * 3] = origin.x;
     positions[i * 3 + 1] = origin.y;
     positions[i * 3 + 2] = origin.z;
-    const roll = Math.random();
-    if (roll < 0.42) color.set(theme.accent);
-    else if (roll < 0.7) color.set(0xfff0c2);
-    else if (roll < 0.86) color.set(theme.css);
-    else color.set(0xffffff);
+    color.set(chosen[Math.floor(Math.random() * chosen.length)]);
     colors[i * 3] = color.r;
     colors[i * 3 + 1] = color.g;
     colors[i * 3 + 2] = color.b;
@@ -1559,7 +1589,7 @@ function triggerExplosion(origin, golden = false) {
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const material = new THREE.PointsMaterial({
-    size: 0.15,
+    size: 0.19,
     map: sceneState.glowTex,
     vertexColors: true,
     transparent: true,
@@ -1571,12 +1601,14 @@ function triggerExplosion(origin, golden = false) {
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
   sceneState.scene.add(points);
-  if (sceneState.explosion) {
-    sceneState.scene.remove(sceneState.explosion.points);
-    sceneState.explosion.points.geometry.dispose();
-    sceneState.explosion.points.material.dispose();
+  sceneState.explosions = sceneState.explosions || [];
+  sceneState.explosions.push({ points, velocities, life: 0, max: golden ? 2.6 : 2.0 });
+  while (sceneState.explosions.length > 8) {
+    const old = sceneState.explosions.shift();
+    sceneState.scene.remove(old.points);
+    old.points.geometry.dispose();
+    old.points.material.dispose();
   }
-  sceneState.explosion = { points, velocities, life: 0, max: golden ? 2.4 : 1.9 };
 }
 
 function triggerShockwave(origin) {
@@ -1604,21 +1636,26 @@ function triggerShockwave(origin) {
 
 function triggerFireworks() {
   if (!sceneState.sceneReady) return;
+  const palette = FIREWORK_STYLES[state.tree.fireworkStyle]?.colors || FIREWORK_STYLES.rainbow.colors;
   const positions = [
-    new THREE.Vector3(-3.2, 5.4, 1.1),
-    new THREE.Vector3(3.4, 6.6, -0.8),
-    new THREE.Vector3(0.2, 8.1, 0.5),
+    new THREE.Vector3(-3.6, 5.6, 1.4),
+    new THREE.Vector3(3.8, 6.8, -0.6),
+    new THREE.Vector3(0.2, 8.4, 0.8),
+    new THREE.Vector3(-1.2, 7.9, -1.0),
+    new THREE.Vector3(2.0, 5.2, 1.8),
   ];
   positions.forEach((position, index) => {
     setTimeout(() => {
       if (!sceneState.sceneReady) return;
-      triggerExplosion(position, true);
+      triggerExplosion(position, true, palette);
       triggerShockwave(position);
       playChime(523.25 * Math.pow(2, index / 12));
-    }, index * 220);
+    }, index * 190);
   });
-  sceneState.starPower = 1.35;
-  showToast('愿望发射 · 三束烟花替你抵达夜空');
+  sceneState.starPower = 1.6;
+  flashScreen();
+  launch2DFireworks(6, null, palette);
+  showToast(`愿望发射 · ${FIREWORK_STYLES[state.tree.fireworkStyle]?.label || '彩色'}烟花替你抵达夜空`);
 }
 
 function toggleSnowStorm() {
@@ -1840,19 +1877,24 @@ function updateStar(dt) {
   const target = sceneState.starLit ? 1 : 0.12;
   sceneState.starPower = damp(sceneState.starPower, target, 3.4, dt);
   const pulse = reduceMotion ? 0 : Math.sin(sceneState.time * 2.4) * 0.5 + 0.5;
-  const power = sceneState.starPower + pulse * 0.04;
-  if (sceneState.starLight) sceneState.starLight.intensity = 3 + power * 52;
+  const aimGlow = sceneState.starAimGlow || 0;
+  const power = sceneState.starPower + pulse * 0.04 + aimGlow * 0.3;
+  if (sceneState.starLight) sceneState.starLight.intensity = 4 + power * 82;
   if (sceneState.starHalo) {
-    sceneState.starHalo.material.opacity = 0.2 + power * 0.46;
-    sceneState.starHalo.scale.setScalar(2.35 + power * 1.25 + pulse * 0.1);
+    sceneState.starHalo.material.opacity = 0.24 + power * 0.6;
+    sceneState.starHalo.scale.setScalar(2.5 + power * 1.7 + pulse * 0.12);
   }
   if (sceneState.starFlare) {
-    sceneState.starFlare.material.opacity = 0.06 + power * 0.42;
+    sceneState.starFlare.material.opacity = 0.1 + power * 0.6;
     sceneState.starFlare.material.rotation = sceneState.time * 0.05;
-    sceneState.starFlare.scale.setScalar(3.4 + power * 2.5);
+    sceneState.starFlare.scale.setScalar(4.0 + power * 3.3);
   }
   if (sceneState.starMesh?.material) {
-    sceneState.starMesh.material.emissiveIntensity = 0.65 + power * 2.2;
+    sceneState.starMesh.material.emissiveIntensity = 0.85 + power * 3.1;
+  }
+  if (sceneState.starBeam) {
+    sceneState.starBeam.material.opacity = 0.02 + power * 0.16;
+    sceneState.starBeam.scale.setScalar(0.85 + power * 0.3);
   }
   sceneState.starGroup.rotation.y = sceneState.time * 0.12;
   sceneState.starGroup.position.y = BASE_Y + TREE_H + 0.62 + Math.sin(sceneState.time * 0.9) * 0.035;
@@ -1884,8 +1926,9 @@ function updateSnow(dt) {
 }
 
 function updateExplosion(dt) {
-  const explosion = sceneState.explosion;
-  if (explosion) {
+  const explosions = sceneState.explosions || [];
+  for (let index = explosions.length - 1; index >= 0; index--) {
+    const explosion = explosions[index];
     explosion.life += dt;
     const positions = explosion.points.geometry.attributes.position.array;
     const velocities = explosion.velocities;
@@ -1901,12 +1944,12 @@ function updateExplosion(dt) {
     explosion.points.geometry.attributes.position.needsUpdate = true;
     const life = explosion.life / explosion.max;
     explosion.points.material.opacity = Math.max(0, 1 - life);
-    explosion.points.material.size = 0.15 * (1 - life * 0.4);
+    explosion.points.material.size = 0.19 * (1 - life * 0.4);
     if (explosion.life >= explosion.max) {
       sceneState.scene.remove(explosion.points);
       explosion.points.geometry.dispose();
       explosion.points.material.dispose();
-      sceneState.explosion = null;
+      explosions.splice(index, 1);
     }
   }
   if (sceneState.shockwave) {
@@ -1963,9 +2006,11 @@ function animateScene() {
   updateWishes(dt);
   updateAudioEnergy(dt);
   projectStar();
+  updateStarAim();
   if (state.camera.ready && !document.hidden) detectHand(nowMs());
   updateHandOverlay(dt);
   updateSnowFx(dt);
+  updateFx(dt);
   sceneState.renderer.render(sceneState.scene, sceneState.camera);
 }
 
@@ -1983,6 +2028,7 @@ function resizeScene() {
   if (sceneState.particleUniforms) sceneState.particleUniforms.uPixelRatio.value = dpr;
   resizeHandCanvas();
   resizeSnowFx();
+  resizeFx();
 }
 
 function resizeHandCanvas() {
@@ -2005,6 +2051,142 @@ const snowFx = {
   ctx: null,
   last: 0,
 };
+
+const fx = {
+  ctx: null,
+  particles: [],
+  bursts: [],
+};
+
+function resizeFx() {
+  const canvas = $('#fxCanvas');
+  if (!canvas) return;
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  canvas.width = Math.floor(innerWidth * dpr);
+  canvas.height = Math.floor(innerHeight * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fx.ctx = ctx;
+}
+
+function flashScreen() {
+  const node = $('#screenFlash');
+  if (!node) return;
+  node.classList.remove('fire');
+  void node.offsetWidth;
+  node.classList.add('fire');
+  setTimeout(() => node.classList.remove('fire'), 950);
+}
+
+function launch2DFireworks(bursts = 5, origin = null, palette = null) {
+  if (!fx.ctx) resizeFx();
+  if (!fx.ctx) return;
+  const colors = Array.isArray(palette) && palette.length
+    ? palette
+    : FIREWORK_STYLES[state.tree.fireworkStyle]?.colors || FIREWORK_STYLES.rainbow.colors;
+  for (let b = 0; b < bursts; b++) {
+    const cx = origin ? origin.x + (b - (bursts - 1) / 2) * 34 : innerWidth * (0.14 + Math.random() * 0.72);
+    const cy = origin ? origin.y : innerHeight * (0.08 + Math.random() * 0.4);
+    const color = colors[b % colors.length];
+    fx.bursts.push({ x: cx, y: cy, color, age: 0, max: 0.9 });
+    for (let i = 0; i < 120; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 90 + Math.random() * 460;
+      fx.particles.push({
+        x: cx, y: cy, px: cx, py: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 55,
+        life: 1.2 + Math.random() * 1.5,
+        max: 2.7,
+        size: 2.0 + Math.random() * 4.2,
+        color,
+      });
+    }
+  }
+  if (fx.particles.length > 2400) fx.particles.splice(0, fx.particles.length - 2400);
+}
+
+function updateFx(dt) {
+  if (!fx.ctx) return;
+  const ctx = fx.ctx;
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (!fx.particles.length && !fx.bursts.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = fx.bursts.length - 1; i >= 0; i--) {
+    const burst = fx.bursts[i];
+    burst.age += dt;
+    const progress = clamp(burst.age / burst.max, 0, 1);
+    if (progress >= 1) {
+      fx.bursts.splice(i, 1);
+      continue;
+    }
+    const radius = 30 + progress * 250;
+    const gradient = ctx.createRadialGradient(burst.x, burst.y, 0, burst.x, burst.y, radius);
+    gradient.addColorStop(0, burst.color);
+    gradient.addColorStop(0.25, burst.color);
+    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = (1 - progress) * 0.55;
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(burst.x, burst.y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = (1 - progress) * 0.8;
+    ctx.strokeStyle = burst.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(burst.x, burst.y, radius * 0.92, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (const p of fx.particles) {
+    p.px = p.x;
+    p.py = p.y;
+    p.vx *= 0.992;
+    p.vy = p.vy * 0.992 + 115 * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) continue;
+    const alpha = Math.min(1, p.life * 1.5);
+    ctx.strokeStyle = p.color;
+    ctx.globalAlpha = alpha * 0.7;
+    ctx.lineWidth = p.size * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(p.px, p.py);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  fx.particles = fx.particles.filter((p) => p.life > 0);
+  ctx.restore();
+}
+
+function updateStarAim() {
+  const node = $('#starAim');
+  if (!node) return;
+  const now = nowMs();
+  const aiming = state.camera.ready && state.hand.visible && state.hand.starNear &&
+    state.hand.gesture === 'point' && state.hand.starHold >= 0;
+  const celebrate = now < (state.starAimUntil || 0);
+  if (!aiming && !celebrate) {
+    node.classList.add('is-hidden');
+    sceneState.starAimGlow = 0;
+    return;
+  }
+  const progress = celebrate ? 1 : clamp(state.hand.starHold / 0.30, 0, 1);
+  node.classList.remove('is-hidden');
+  node.classList.toggle('aiming', progress > 0.45);
+  node.style.left = `${sceneState.starScreen.x}px`;
+  node.style.top = `${sceneState.starScreen.y}px`;
+  node.style.setProperty('--p', String(progress));
+  const text = $('#starAimText');
+  if (text) text.textContent = celebrate ? '伯利恒之星' : (progress > 0.45 ? '保持指向…' : '指向星星');
+  sceneState.starAimGlow = celebrate ? 1 : progress;
+}
 
 function resizeSnowFx() {
   const canvas = $('#snowFx');
@@ -2106,6 +2288,10 @@ function distance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+function shortestAngle(angle) {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
 function angleAt(a, b, c) {
   const abx = a.x - b.x;
   const aby = a.y - b.y;
@@ -2125,6 +2311,9 @@ function analyzeHand(landmarks) {
     x: (landmarks[0].x + landmarks[5].x + landmarks[9].x + landmarks[13].x + landmarks[17].x) / 5,
     y: (landmarks[0].y + landmarks[5].y + landmarks[9].y + landmarks[13].y + landmarks[17].y) / 5,
   };
+  // Knuckle line roll: index MCP -> pinky MCP. Rotating the wrist around the
+  // forearm changes this angle without needing a hand translation.
+  const roll = Math.atan2(landmarks[17].y - landmarks[5].y, landmarks[17].x - landmarks[5].x);
   const fingerDefs = [
     { name: 'index', mcp: 5, pip: 6, dip: 7, tip: 8 },
     { name: 'middle', mcp: 9, pip: 10, dip: 11, tip: 12 },
@@ -2172,6 +2361,7 @@ function analyzeHand(landmarks) {
     pinchRatio,
     palm,
     wrist,
+    roll,
     indexTip: landmarks[8],
     indexTipToPalm,
     thumbTipToPalm,
@@ -2258,6 +2448,10 @@ function handleNoHand() {
   state.hand.motion = { x: '', y: '', xAt: 0, yAt: 0 };
   state.hand.velocity = { x: 0, y: 0 };
   state.hand.lastPalm = null;
+  state.hand.roll = 0;
+  state.hand.rollBase = 0;
+  state.hand.rollSamples = [];
+  state.hand.rollReady = false;
   if (performance.now() - (state.hand.lastSeen || 0) > 1200) {
     state.hand.prevGesture = 'none';
     state.hand.smooth = [];
@@ -2308,14 +2502,13 @@ function processHandLandmarks(landmarks, handedness, now) {
   // Motion is composable: fist/open/point can all steer while their pose does
   // its own job. Only pinch freezes navigation so the cursor stays clickable.
   if (raw !== 'pinch' && now >= state.hand.navigationHoldUntil) {
-    const palmX = 1 - metrics.palm.x;
     const palmY = metrics.palm.y;
-    const dx = palmX - 0.5;
     const dy = 0.5 - palmY;
-    const deadX = 0.055;
+    const deadRoll = 0.045;
     const deadY = 0.065;
-    sceneState.handYawTarget = Math.abs(dx) > deadX
-      ? clamp((dx - Math.sign(dx) * deadX) * 1.25, -0.78, 0.78)
+    const roll = state.hand.rollReady ? state.hand.roll : 0;
+    sceneState.handYawTarget = Math.abs(roll) > deadRoll
+      ? clamp((roll - Math.sign(roll) * deadRoll) * 2.4, -1.0, 1.0)
       : 0;
     sceneState.scaleTarget = Math.abs(dy) > deadY
       ? clamp(1 + (dy - Math.sign(dy) * deadY) * 0.95, 0.70, 1.34)
@@ -2344,12 +2537,13 @@ function processHandLandmarks(landmarks, handedness, now) {
 
   // Pointing at the star.
   const starNear = sceneState.starScreen.visible &&
-    Math.hypot(state.hand.cursor.x - sceneState.starScreen.x, state.hand.cursor.y - sceneState.starScreen.y) < 96;
+    Math.hypot(state.hand.cursor.x - sceneState.starScreen.x, state.hand.cursor.y - sceneState.starScreen.y) < 140;
   state.hand.starNear = starNear;
   if (gesture === 'point' && starNear && state.hand.visible) {
     state.hand.starHold += 1 / 30;
-    if (state.hand.starHold > 0.42) {
+    if (state.hand.starHold > 0.30) {
       state.hand.starHold = -2.2;
+      state.starAimUntil = now + 1200;
       igniteStar();
     }
   } else if (gesture !== 'point') {
@@ -2424,22 +2618,36 @@ function setGestureSensitivity(value) {
 }
 
 function updateMotion(metrics, now) {
-  const palmX = 1 - metrics.palm.x;
-  const palmY = metrics.palm.y;
-  const last = state.hand.lastPalm;
-  if (last && now > last.t) {
-    const dt = Math.max(0.016, (now - last.t) / 1000);
-    const vx = (palmX - last.x) / dt;
-    const vy = (palmY - last.y) / dt;
-    state.hand.velocity.x = lerp(state.hand.velocity.x, vx, 0.34);
-    state.hand.velocity.y = lerp(state.hand.velocity.y, vy, 0.34);
-    const motion = state.hand.motion;
-    if (Math.abs(state.hand.velocity.x) > 0.34) {
-      motion.x = state.hand.velocity.x > 0 ? 'right' : 'left';
+  const motion = state.hand.motion;
+  const roll = metrics.roll;
+
+  // Wrist rotation (roll) replaces horizontal hand translation for 左旋/右旋.
+  if (!state.hand.rollReady) {
+    state.hand.rollSamples.push(roll);
+    if (state.hand.rollSamples.length >= 5) {
+      state.hand.rollBase = state.hand.rollSamples.reduce((sum, value) => sum + value, 0) /
+        state.hand.rollSamples.length;
+      state.hand.rollReady = true;
+      state.hand.rollSamples = [];
+    }
+    motion.x = '';
+  } else {
+    const delta = shortestAngle(roll - state.hand.rollBase);
+    state.hand.roll = delta;
+    if (Math.abs(delta) > 0.045) {
+      motion.x = delta > 0 ? 'right' : 'left';
       motion.xAt = now;
     } else if (now - motion.xAt > 190) {
       motion.x = '';
     }
+  }
+
+  const palmY = metrics.palm.y;
+  const last = state.hand.lastPalm;
+  if (last && now > last.t) {
+    const dt = Math.max(0.016, (now - last.t) / 1000);
+    const vy = (palmY - last.y) / dt;
+    state.hand.velocity.y = lerp(state.hand.velocity.y, vy, 0.34);
     if (Math.abs(state.hand.velocity.y) > 0.34) {
       motion.y = state.hand.velocity.y < 0 ? 'up' : 'down';
       motion.yAt = now;
@@ -2447,7 +2655,7 @@ function updateMotion(metrics, now) {
       motion.y = '';
     }
   }
-  state.hand.lastPalm = { x: palmX, y: palmY, t: now };
+  state.hand.lastPalm = { x: 1 - metrics.palm.x, y: palmY, t: now };
 }
 
 function gestureDisplay(gesture = state.hand.gesture) {
@@ -3337,6 +3545,15 @@ function renderStudio() {
       </button>
     `).join('');
   }
+  const fireworkGrid = $('#fireworkGrid');
+  if (fireworkGrid) {
+    fireworkGrid.innerHTML = Object.entries(FIREWORK_STYLES).map(([key, item]) => `
+      <button class="theme-swatch ${state.tree.fireworkStyle === key ? 'active' : ''}" data-firework="${key}" type="button" aria-label="${escapeHtml(item.label)}烟花">
+        <span class="tsw" style="background:conic-gradient(${item.colors.slice(0, 4).join(',')})"></span>
+        <span>${escapeHtml(item.label)}</span>
+      </button>
+    `).join('');
+  }
   const glow = $('#glowRange');
   const snow = $('#snowRange');
   if (glow) glow.value = String(Math.round(state.tree.glow * 100));
@@ -4040,6 +4257,18 @@ function bindGlobalEvents() {
     renderStudio();
     scheduleSave(500);
   });
+  $('#fireworkGrid')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-firework]');
+    if (!button || !state.isOwner) return;
+    state.tree.fireworkStyle = button.dataset.firework;
+    renderStudio();
+    scheduleSave(500);
+    showToast(`烟花色系：${FIREWORK_STYLES[state.tree.fireworkStyle]?.label || '彩虹'}`);
+  });
+  $('#btnTestFireworks')?.addEventListener('click', () => {
+    if (!state.isOwner) return;
+    triggerFireworks();
+  });
   $('#glowRange')?.addEventListener('input', (event) => {
     state.tree.glow = Number(event.target.value) / 100;
     if (sceneState.particleUniforms) sceneState.particleUniforms.uGlow.value = state.tree.glow;
@@ -4249,6 +4478,7 @@ window.__NOEL__ = {
   openPlaza,
   openBlessDialog,
   igniteStar,
+  triggerFireworks,
   toggleSnowStorm,
   placeOrnament,
   pickTree,

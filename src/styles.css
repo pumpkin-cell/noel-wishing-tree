@@ -54,7 +54,37 @@ a{color:inherit}
   mix-blend-mode:soft-light;
 }
 #snowFx{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 #handCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.screen-flash{
+  position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 35%,rgba(255,229,164,.62),rgba(255,177,57,.14) 28%,transparent 62%);
+}
+.screen-flash.fire{animation:screenFlash .85s ease-out both}
+@keyframes screenFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.star-aim{
+  position:fixed;z-index:7;width:76px;height:76px;margin:-38px 0 0 -38px;
+  pointer-events:none;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 0 16px rgba(255,211,110,.7));
+}
+.star-aim-ring{
+  --p:0;
+  position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(var(--gold) calc(var(--p) * 360deg), rgba(255,255,255,.12) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  transform:rotate(-90deg);
+}
+.star-aim::before{
+  content:"";position:absolute;inset:9px;border-radius:50%;
+  border:1px solid rgba(255,225,155,.22);background:rgba(255,210,110,.05);
+}
+.star-aim span{
+  position:absolute;top:82px;white-space:nowrap;font-size:10px;letter-spacing:.08em;
+  color:#ffe7b0;background:rgba(2,7,4,.7);border:1px solid rgba(255,220,150,.25);
+  padding:4px 8px;border-radius:999px;
+}
+.star-aim.aiming span{color:#fff3d1}
 
 
 .glass{
