@@ -280,6 +280,8 @@ const state = {
     pinchLatch: false,
     lastWave: 0,
     waveHistory: [],
+    waveUntil: 0,
+    navigationHoldUntil: 0,
     starHold: 0,
     starNear: false,
     lastUiCheck: 0,
@@ -2075,6 +2077,7 @@ const GESTURE_META = {
   point: { glyph: '☝️', name: '食指指向', tip: '指向树顶的星星' },
   peace: { glyph: '✌️', name: '比个耶', tip: '也可以用来移动视角' },
   thumbs: { glyph: '👍', name: '竖起拇指', tip: '许愿烟花准备发射' },
+  wave: { glyph: '👋', name: '挥手', tip: '检测到挥手 · 切换下雪' },
 };
 
 const GESTURE_PROFILES = {
@@ -2160,6 +2163,7 @@ function analyzeHand(landmarks) {
     extCount,
     pinchRatio,
     palm,
+    wrist,
     indexTip: landmarks[8],
     indexTipToPalm,
     thumbTipToPalm,
@@ -2287,11 +2291,19 @@ function processHandLandmarks(landmarks, handedness, now) {
   }
 
   // Continuous movement: open hand steers the view and scales the tree.
-  if (raw === 'open' || raw === 'peace') {
+  if ((raw === 'open' || raw === 'peace') && now >= state.hand.navigationHoldUntil) {
     const palmX = 1 - metrics.palm.x;
     const palmY = metrics.palm.y;
-    sceneState.handYawTarget = (palmX - 0.5) * 0.92;
-    sceneState.scaleTarget = clamp(1 + (0.5 - palmY) * 0.74, 0.68, 1.38);
+    const dx = palmX - 0.5;
+    const dy = 0.5 - palmY;
+    const deadX = 0.055;
+    const deadY = 0.065;
+    sceneState.handYawTarget = Math.abs(dx) > deadX
+      ? clamp((dx - Math.sign(dx) * deadX) * 1.25, -0.78, 0.78)
+      : 0;
+    sceneState.scaleTarget = Math.abs(dy) > deadY
+      ? clamp(1 + (dy - Math.sign(dy) * deadY) * 0.95, 0.70, 1.34)
+      : 1;
   } else if (raw !== 'pinch') {
     sceneState.handYawTarget = 0;
     sceneState.scaleTarget = 1;
@@ -2308,7 +2320,8 @@ function processHandLandmarks(landmarks, handedness, now) {
     sceneState.mixTarget = 1;
     showToast('张开五指 · 粒子散开，像一场绿色的雪');
   }
-  if (raw === 'open') trackWave(1 - metrics.palm.x, now);
+  if (raw === 'open' || raw === 'peace') trackWave(metrics, now);
+  else state.hand.waveHistory = [];
   if (gesture === 'thumbs' && previous !== 'thumbs') {
     triggerFireworks();
   }
@@ -2343,25 +2356,34 @@ function processHandLandmarks(landmarks, handedness, now) {
   state.hand.prevGesture = gesture;
 }
 
-function trackWave(palmX, now) {
+function trackWave(metrics, now) {
+  // A wave is a *motion pattern*, not a static open hand. Watch the wrist
+  // (which travels farther than the palm) for a fast, repeated left-right
+  // oscillation. Slow open-hand navigation never reaches these thresholds.
+  const wristX = 1 - metrics.wrist.x;
   const history = state.hand.waveHistory;
-  history.push({ x: palmX, t: now });
-  while (history.length && now - history[0].t > 780) history.shift();
-  if (history.length < 6 || now - state.hand.lastWave < 3800) return;
+  history.push({ x: wristX, t: now });
+  while (history.length && now - history[0].t > 720) history.shift();
+  if (history.length < 9 || now - state.hand.lastWave < 4200) return;
   let turns = 0;
   let lastDirection = 0;
   let min = 1;
   let max = 0;
+  let peakSpeed = 0;
   for (let i = 1; i < history.length; i++) {
+    const dt = Math.max(0.001, (history[i].t - history[i - 1].t) / 1000);
     const dx = history[i].x - history[i - 1].x;
-    const direction = Math.abs(dx) < 0.001 ? 0 : Math.sign(dx);
+    peakSpeed = Math.max(peakSpeed, Math.abs(dx) / dt);
+    const direction = Math.abs(dx) < 0.0015 ? 0 : Math.sign(dx);
     if (direction && lastDirection && direction !== lastDirection) turns += 1;
     if (direction) lastDirection = direction;
     min = Math.min(min, history[i].x);
     max = Math.max(max, history[i].x);
   }
-  if (turns >= 2 && max - min > 0.22) {
+  if (turns >= 2 && max - min > 0.26 && peakSpeed > 0.85) {
     state.hand.lastWave = now;
+    state.hand.waveUntil = now + 1000;
+    state.hand.navigationHoldUntil = now + 1200;
     state.hand.waveHistory = [];
     toggleSnowStorm();
   }
@@ -2391,7 +2413,9 @@ function updateGestureCursor() {
   cursor.style.transform = `translate3d(${state.hand.cursor.x}px, ${state.hand.cursor.y}px, 0)`;
   const label = cursor.querySelector('.g-label');
   if (label) {
-    const meta = GESTURE_META[state.hand.gesture] || GESTURE_META.none;
+    const meta = state.hand.waveUntil > nowMs()
+      ? GESTURE_META.wave
+      : (GESTURE_META[state.hand.gesture] || GESTURE_META.none);
     label.textContent = meta.name;
   }
   cursor.classList.toggle('pinch', state.hand.rawGesture === 'pinch');
@@ -2399,7 +2423,9 @@ function updateGestureCursor() {
 }
 
 function updateGestureReadout(gesture) {
-  const meta = GESTURE_META[gesture] || GESTURE_META.none;
+  const meta = state.hand.waveUntil > nowMs()
+    ? GESTURE_META.wave
+    : (GESTURE_META[gesture] || GESTURE_META.none);
   const name = $('#gestureName');
   const tip = $('#gestureTip');
   const glyph = $('#gestureGlyph');
