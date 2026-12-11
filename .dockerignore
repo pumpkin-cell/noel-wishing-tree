@@ -1,0 +1,12 @@
+.git
+.gitignore
+data
+skills
+tests
+artifacts
+__pycache__
+*.pyc
+.env
+deploy/.env
+
+deploy/temp_deploy_key*

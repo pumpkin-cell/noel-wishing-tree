@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020403">
+<meta name="description" content="NOËL 星愿圣诞树：用手势聚散粒子、挂上照片、点亮伯利恒之星，并给朋友的树留下祝福。">
+<title>NOËL · 星愿圣诞树</title>
+<link rel="preconnect" href="https://registry.npmmirror.com" crossorigin>
+<link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
+<link rel="dns-prefetch" href="https://registry.npmmirror.com">
+<link rel="dns-prefetch" href="https://storage.googleapis.com">
+<style>
+/* STYLES */
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="3D 圣诞树场景"></canvas>
+<div class="atmosphere" aria-hidden="true"></div>
+<canvas id="snowFx" aria-hidden="true"></canvas>
+<canvas id="handCanvas" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <a class="brand" href="/" id="brandHome" aria-label="NOËL 星愿圣诞树">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 2.6l1.7 5.4 5.7.1-4.6 3.4 1.7 5.4-4.5-3.3-4.5 3.3 1.7-5.4L4.6 8.1l5.7-.1L12 2.6z"/><path d="M12 17v4.2M9.6 19.2h4.8" opacity=".55"/></svg>
+    </span>
+    <span class="brand-type"><b>NOËL</b><span>星愿圣诞树 · 2026</span></span>
+  </a>
+  <div class="top-actions">
+    <button class="btn ghost sm" id="btnPlaza" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="3"/><path d="M5.5 20c.5-4 2.7-6 6.5-6s6 2 6.5 6"/><path d="M18.5 5.5v3M17 7h3" opacity=".65"/></svg>
+      <span class="top-label">朋友与祝福</span>
+    </button>
+    <button class="btn ghost sm" id="btnShareTop" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+      <span class="top-label">分享</span>
+    </button>
+    <button class="btn ghost icon" id="btnHelp" type="button" aria-label="玩法说明" title="怎么玩">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.2a2.4 2.4 0 114.1 1.7c-.9.8-1.8 1.3-1.8 2.6"/><path d="M12 17.2h.01" stroke-linecap="round"/></svg>
+    </button>
+    <button class="btn ghost icon fullscreen-btn" id="btnFullscreen" type="button" aria-label="进入全屏" title="全屏">
+      <svg id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+    </button>
+    <button class="profile-chip" id="profileChip" type="button" aria-label="账户">
+      <span class="avatar" id="topAvatar">访</span>
+      <span class="pcopy"><b id="topName">访客</b><small id="topSub">登录后可保存</small></span>
+    </button>
+  </div>
+</header>
+
+<section class="identity glass" id="welcomeCard">
+  <p class="eyebrow">A shared wishing tree</p>
+  <h1>把心愿，<br>挂进<em>星光</em>里。</h1>
+  <p class="lede">用一只手转动、聚散这棵树，把照片挂上枝头，再给下一位来客留一句祝福。每个人都可以拥有自己的树，也可以走进别人的夜色。</p>
+  <div class="identity-actions">
+    <button class="btn primary" id="btnStartCamera" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+      开启手势
+    </button>
+    <button class="btn" id="btnOpenAuth" type="button">登录 / 注册</button>
+  </div>
+  <div class="privacy">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 3v5c0 4.6-2.7 7.8-7 10-4.3-2.2-7-5.4-7-10V6l7-3z"/><path d="M9.5 12l1.7 1.7 3.5-3.7"/></svg>
+    <span>摄像头画面只在本机做识别，不会上传。点击后浏览器会单独询问你的授权。</span>
+  </div>
+  <button class="text-link" id="btnPlazaWelcome" type="button">先逛逛星愿广场，看看别人的树 →</button>
+</section>
+
+<section class="identity glass is-hidden" id="ownerCard" aria-live="polite">
+  <div class="owner-head">
+    <div class="avatar" id="ownerAvatar">N</div>
+    <div class="owner-head-copy">
+      <h2 id="ownerName">星愿圣诞树</h2>
+      <p class="handle" id="ownerHandle">@noel <span class="live" id="ownerLive"><i class="dot live"></i>亮着</span></p>
+    </div>
+    <button class="identity-toggle" id="ownerToggle" type="button" aria-expanded="true" aria-label="收起名片">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 14l6-6 6 6"/></svg>
+    </button>
+  </div>
+  <div class="owner-details" id="ownerDetails">
+    <p class="tagline" id="ownerTagline">愿你所求皆如愿</p>
+    <div class="owner-stats">
+      <div><b id="statBlessings">0</b><span>条祝福</span></div>
+      <div><b id="statPhotos">0</b><span>张照片</span></div>
+      <div><b id="statSince">2026</b><span>挂上树</span></div>
+    </div>
+    <div class="owner-actions">
+      <button class="btn primary" id="btnBless" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12.5c0 4.2-3.6 7.5-8 7.5-1.2 0-2.3-.2-3.3-.7L4 21l1.5-4.1A7.1 7.1 0 014 12.5C4 8.3 7.6 5 12 5s8 3.3 8 7.5z"/><path d="M9 12h.01M12 12h.01M15 12h.01" stroke-linecap="round"/></svg>
+        <span id="blessBtnLabel">给这棵树写祝福</span>
+      </button>
+      <button class="btn" id="btnShareCard" type="button">分享这棵树</button>
+      <button class="btn" id="btnOpenStudio" type="button">装饰工坊</button>
+    </div>
+    <button class="text-link" id="btnPlazaCard" type="button">去朋友家 · 看大家的祝福 →</button>
+  </div>
+</section>
+
+<aside class="media-dock glass" id="mediaDock" aria-label="照片与音乐">
+  <div class="media-bar">
+    <button class="media-tab active" data-media-tab="photos" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.8-4.2 3.2 2.8 2.6-2.3 4.4 3.7"/></svg>
+      照片 <span id="photoBadge" style="color:var(--gold)">0</span>
+    </button>
+    <button class="media-tab" data-media-tab="music" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
+      音乐
+    </button>
+    <button class="media-toggle" id="mediaToggle" type="button" aria-label="展开照片与音乐" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 14l6-6 6 6"/></svg>
+    </button>
+  </div>
+  <div class="media-body glass" id="mediaBody">
+    <div class="media-scroll">
+      <div class="media-panel active" data-media-panel="photos">
+        <div class="media-head"><h3>照片挂饰</h3><span id="photoHint">上传后捏合挂上树</span></div>
+        <div id="photoContent"></div>
+      </div>
+      <div class="media-panel" data-media-panel="music">
+        <div class="media-head"><h3>圣诞配乐</h3><span>每位来客都会听见</span></div>
+        <div id="musicContent"></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<section class="gesture-dock glass" id="gestureDock" aria-label="手势控制">
+  <div class="gesture-panel glass" id="gesturePanel">
+    <div class="gesture-inner">
+      <div class="cam-wrap" id="camWrap">
+        <video id="cam" playsinline muted autoplay></video>
+        <div class="cam-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 13V6a1.5 1.5 0 013 0v5-7a1.5 1.5 0 013 0v7-5a1.5 1.5 0 013 0v7l1.8-2.2a1.7 1.7 0 012.6 2.2l-3.7 5.4A5.4 5.4 0 0113.4 21H11a5 5 0 01-5-5v-1.5a1.5 1.5 0 013 0V15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>摄像头未开启<br>画面只在本机处理</span>
+        </div>
+        <div class="cam-badge"><i class="dot" id="camDot"></i><span id="camBadgeText">LOCAL ONLY</span></div>
+        <div class="cam-hint" id="camHint">点击下方开启</div>
+        <div class="cam-aim"></div>
+      </div>
+      <div class="gesture-readout">
+        <div class="gesture-now"><span class="glyph" id="gestureGlyph">🖐</span><div><b id="gestureName">等待开启</b><small id="gestureTip">摄像头只在本机识别，不上传</small></div></div>
+        <button class="btn primary sm" id="btnCamera" type="button">开启手势</button>
+      </div>
+      <div class="gesture-tuning">
+        <span>识别手感</span>
+        <div class="gesture-sens" id="gestureSensitivity">
+          <button data-gesture-sensitivity="stable" type="button">稳</button>
+          <button data-gesture-sensitivity="standard" class="active" type="button">标准</button>
+          <button data-gesture-sensitivity="sensitive" type="button">灵敏</button>
+        </div>
+      </div>
+      <div class="help-list">
+        <div class="help-item"><span class="h-glyph">✊</span><div><b>握拳</b>粒子聚成树</div></div>
+        <div class="help-item"><span class="h-glyph">🖐</span><div><b>张开</b>散开 / 移动控制</div></div>
+        <div class="help-item"><span class="h-glyph">🤏</span><div><b>捏合</b>点按钮 / 挂照片</div></div>
+        <div class="help-item"><span class="h-glyph">☝️</span><div><b>指树顶</b>点亮星星</div></div>
+        <div class="help-item"><span class="h-glyph">👋</span><div><b>挥手</b>全屏下雪</div></div>
+        <div class="help-item"><span class="h-glyph">👍</span><div><b>点赞</b>许愿烟花</div></div>
+      </div>
+      <div class="music-hint" style="margin-top:10px">手左右移动：旋转视角 · 手上下移动：缩放圣诞树 · 捏合可操控整个界面</div>
+    </div>
+  </div>
+  <div class="gesture-bar" id="gestureBar" role="button" tabindex="0" aria-label="展开手势面板">
+    <div class="gesture-status">
+      <span class="glyph" id="barGlyph">🖐</span>
+      <div><b id="barName">手势控制</b><small id="barTip">摄像头未开启 · 点击查看玩法</small></div>
+    </div>
+    <button class="gesture-toggle" id="gestureToggle" type="button" aria-label="展开手势面板" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 14l6-6 6 6"/></svg>
+    </button>
+  </div>
+</section>
+
+<div class="cursor-legend" aria-hidden="true"><span>◌ 手势光标</span><span>捏合 = 点击</span><span>ESC 关闭面板</span></div>
+
+<button class="studio-tab" id="studioTab" type="button">装饰工坊 · ATELIER</button>
+<aside class="studio glass" id="studio" aria-label="装饰工坊">
+  <div class="studio-head">
+    <div><h2>装饰工坊</h2><p>ATELIER · 让这棵树像你</p></div>
+    <button class="studio-close" id="studioClose" type="button" aria-label="关闭装饰工坊">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="studio-body" id="studioBody">
+    <div id="studioOwner">
+      <div class="setting-group">
+        <div class="setting-label"><b>树的色系</b><small>THEME</small></div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label"><b>挂饰风格</b><small>ORNAMENTS</small></div>
+        <div class="seg" id="ornamentGrid"></div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label"><b>树顶</b><small>TOPPER</small></div>
+        <div class="seg" id="topperGrid"></div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label"><b>粒子光晕</b><small>GLOW</small></div>
+        <div class="slider-row"><input type="range" id="glowRange" min="15" max="100" value="76"><span class="slider-val" id="glowVal">76%</span></div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label"><b>落雪</b><small>SNOW</small></div>
+        <div class="slider-row"><input type="range" id="snowRange" min="0" max="100" value="55"><span class="slider-val" id="snowVal">55%</span></div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label"><b>一句树语</b><small>TAGLINE</small></div>
+        <input class="text-input" id="taglineInput" maxlength="54" placeholder="写一句挂在这棵树上的话">
+      </div>
+      <div class="studio-foot">
+        <button class="btn primary" id="btnSaveTree" type="button">保存这棵树</button>
+        <button class="btn" id="btnOpenMedia" type="button">照片 / 音乐</button>
+      </div>
+      <div class="save-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 6L9 17l-5-5"/></svg><span id="saveStateText">已自动保存</span></div>
+      <div class="studio-note">选中一张照片后，在树上<b>点击</b>或<b>捏合</b>即可挂成照片挂饰。再次点击照片卡片可取消选择。<br><br>手势挂饰也会保存；最多 80 个自定义挂饰。</div>
+      <div class="studio-foot" style="margin-top:9px"><button class="btn ghost sm" id="btnClearOrnaments" type="button">清空自定义挂饰</button></div>
+    </div>
+    <div id="studioVisitor" class="owner-only-lock is-hidden">
+      <div class="lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+      <div>你正在拜访 <b id="visitorOwnerName" style="color:var(--gold)">别人的树</b>。<br>登录并拥有自己的树后，才能布置装饰。</div>
+      <button class="btn primary sm" id="btnVisitorAuth" type="button" style="margin-top:14px">登录 / 注册</button>
+    </div>
+  </div>
+</aside>
+
+<div class="modal" id="authDialog" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div><h2>回到你的树</h2><p>登录后，你的装饰、照片和祝福都会留在这里。</p></div>
+      <button class="dialog-close" data-close-dialog type="button" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login" type="button">登录</button>
+        <button class="auth-tab" data-auth-tab="register" type="button">注册</button>
+      </div>
+      <div class="form-error" id="authError"></div>
+      <form id="authForm" autocomplete="on">
+        <div class="field"><label for="authUsername">用户名</label><input class="text-input" id="authUsername" name="username" maxlength="20" placeholder="小写字母、数字或下划线" autocapitalize="none" spellcheck="false" required></div>
+        <div class="field is-hidden" id="displayNameField"><label for="authDisplayName">昵称</label><input class="text-input" id="authDisplayName" name="displayName" maxlength="24" placeholder="别人看到的名字"><small>可以中文，最多 24 个字符。</small></div>
+        <div class="field"><label for="authPassword">密码</label><input class="text-input" id="authPassword" name="password" type="password" minlength="8" maxlength="128" placeholder="至少 8 位" autocomplete="current-password" required></div>
+        <button class="btn primary auth-submit" id="authSubmit" type="submit">登录并点灯</button>
+      </form>
+      <div class="auth-foot">密码只保存为加盐哈希。没有邮箱、没有验证码，也不会上传摄像头画面。<br><button type="button" id="authPrivacy">为什么需要账号？</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="blessDialog" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div><h2 id="blessTitle">写下祝福</h2><p id="blessSubtitle">它会变成树上的一盏小灯。</p></div>
+      <button class="dialog-close" data-close-dialog type="button" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <div id="blessComposeMount"></div>
+      <div class="wish-list" id="wishList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="plazaDialog" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div><h2>朋友与祝福</h2><p>点一张卡片，去 TA 的树；在树左下角点“祝福墙”就能留言。</p></div>
+      <button class="dialog-close" data-close-dialog type="button" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <div class="plaza-hero"><p>这里只显示已经注册的朋友。朋友打开你的分享链接、注册后，就会出现在下面。点他的卡片进入圣诞树，再点左侧“祝福墙”留言。</p></div>
+      <div class="plaza-grid" id="plazaGrid"></div>
+      <div class="feed-list" id="feedList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="shareDialog" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div><h2>把这棵树分享出去</h2><p>访客打开链接后，点击“开启手势”，浏览器才会询问摄像头权限。</p></div>
+      <button class="dialog-close" data-close-dialog type="button" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <div class="share-preview"><div class="share-url" id="shareUrl">/</div></div>
+      <div class="share-actions">
+        <button class="btn primary" id="btnCopyShare" type="button">复制链接</button>
+        <button class="btn" id="btnNativeShare" type="button">系统分享</button>
+      </div>
+      <div class="share-note"><b>重要：</b>浏览器只允许在 <b>HTTPS</b> 或 <b>localhost</b> 下使用摄像头。把网站部署到 HTTPS 后，朋友在自己的设备上打开链接，会各自收到一次摄像头授权弹窗；授权只影响他本人，视频不会上传到服务器。</div>
+      <div class="share-note" style="margin-top:8px">分享链接：<span id="shareHint" style="color:var(--muted)"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="helpDialog" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div><h2>怎么玩</h2><p>鼠标、触屏和手势都能操作。手势只是多一种更浪漫的方式。</p></div>
+      <button class="dialog-close" data-close-dialog type="button" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <div class="help-sections">
+        <div class="help-section"><h3>手势</h3>
+          <div class="help-row"><span class="hg">✊</span><div><b>握拳</b>漂浮的粒子重新聚成一棵圣诞树。</div></div>
+          <div class="help-row"><span class="hg">🖐</span><div><b>张开五指</b>粒子散开漂浮；左右移动旋转视角，上下移动缩放圣诞树。</div></div>
+          <div class="help-row"><span class="hg">🤏</span><div><b>拇指与食指捏合</b>食指稍微伸出、拇指碰食指指尖，别把四指全攥进掌心；在树面上捏合会挂上当前照片/彩球。</div></div>
+          <div class="help-row"><span class="hg">☝️</span><div><b>食指指向树顶</b>点亮伯利恒之星，触发粒子爆炸。</div></div>
+          <div class="help-row"><span class="hg">👋</span><div><b>快速挥手</b>全屏下雪。再来一次可以停雪。</div></div>
+          <div class="help-row"><span class="hg">👍</span><div><b>竖起拇指</b>触发一束许愿烟花。</div></div>
+        </div>
+        <div class="help-section"><h3>鼠标 / 触屏</h3>
+          <div class="help-row"><span class="hg">↻</span><div><b>拖拽</b>旋转视角；滚轮或双指缩放。</div></div>
+          <div class="help-row"><span class="hg">＋</span><div><b>选中照片后点击树面</b>也能挂照片挂饰。</div></div>
+          <div class="help-row"><span class="hg">⌘</span><div><b>全屏</b>右上角按钮；ESC 关闭当前面板。</div></div>
+        </div>
+        <div class="help-section"><h3>隐私</h3>
+          <div class="privacy-callout"><b>视频不出浏览器。</b>MediaPipe 在本机进行手部关键点识别。只有你主动上传的照片和音乐、你写的祝福、你的装饰配置会保存到服务器。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gCursor" aria-hidden="true"><div class="ring"></div><div class="core"></div><span class="g-label">捏合点击</span></div>
+<div id="toastHost" aria-live="polite"></div>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".9"><path d="M12 1.5l2.1 6.7 7 .1-5.7 4.2 2.1 6.7-5.5-4.1-5.5 4.1 2.1-6.7-5.7-4.2 7-.1L12 1.5z"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+    <h2>正在点亮星愿</h2>
+    <p>Preparing your little universe</p>
+    <div class="loader-track"><i id="loaderBar"></i></div>
+    <div class="loader-detail" id="loaderDetail">加载 3D 星河 · 准备粒子</div>
+  </div>
+</div>
+<div class="fatal" id="fatal">
+  <div class="fatal-card">
+    <h2>星星暂时没有亮起来</h2>
+    <p id="fatalText">Three.js 没有加载成功。请检查网络（CDN 可能需要代理），或刷新重试。</p>
+    <button class="btn primary" onclick="location.reload()" type="button" style="margin-top:16px">重新点亮</button>
+  </div>
+</div>
+
+<script type="module">
+/* APP_SCRIPT */
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.env
+data/
+artifacts/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+
+deploy/temp_deploy_key*
+
+dist/
