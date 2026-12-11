@@ -333,13 +333,33 @@ try {
     const fistTight = fist.map((p) => ({ ...p }));
     fistTight[4] = { x: .43, y: .68, z: 0 };
     fistTight[3] = { x: .48, y: .73, z: 0 };
+    const thumbs = fist.map((p) => ({ ...p }));
+    thumbs[2] = { x: .42, y: .8, z: 0 };
+    thumbs[3] = { x: .36, y: .56, z: 0 };
+    thumbs[4] = { x: .32, y: .38, z: 0 };
     const pinchCurl = pinch.map((p) => ({ ...p }));
     [[10,.5,.6],[12,.5,.68],[14,.58,.63],[16,.59,.69],[18,.66,.68],[20,.67,.74]].forEach(([i,x,y]) => { pinchCurl[i] = {x,y,z:0}; });
     const classify = (lm) => { const m = window.__NOEL__.analyzeHand(lm); return window.__NOEL__.rawGestureFromMetrics(m, false); };
     return {
       open: classify(open), fist: classify(fist), pinch: classify(pinch), point: classify(point),
-      fistTight: classify(fistTight), pinchCurl: classify(pinchCurl),
+      fistTight: classify(fistTight), thumbs: classify(thumbs), pinchCurl: classify(pinchCurl),
     };
+  })()`);
+
+  const wave = await cdp.evaluate(`(() => {
+    const n = window.__NOEL__;
+    n.state.hand.waveHistory = [];
+    n.state.hand.lastWave = 0;
+    n.state.hand.waveUntil = 0;
+    const fast = [.34,.66,.34,.66,.34,.66,.34,.66,.34,.66];
+    let fired = null;
+    for (let i = 0; i < fast.length; i++) n.trackWave({ wrist: { x: 1 - fast[i] } }, 10000 + i * 65);
+    fired = n.state.hand.waveUntil > 0;
+    n.state.hand.waveHistory = [];
+    n.state.hand.lastWave = 0;
+    n.state.hand.waveUntil = 0;
+    for (let i = 0; i < 10; i++) n.trackWave({ wrist: { x: 1 - (.4 + i * .008) } }, 20000 + i * 80);
+    return { fastWaveFired: fired, slowMoveFired: n.state.hand.waveUntil > 0 };
   })()`);
 
   await cdp.evaluate(`window.__NOEL__.igniteStar(); window.__NOEL__.toggleSnowStorm(); true`);
@@ -368,6 +388,7 @@ try {
     own,
     social,
     gestures,
+    wave,
     cameraState,
     pageErrors: await cdp.evaluate('window.__pageErrors || []'),
     consoleErrors: cdp.errors,

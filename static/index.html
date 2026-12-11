@@ -1329,6 +1329,9 @@ const state = {
     waveHistory: [],
     waveUntil: 0,
     navigationHoldUntil: 0,
+    motion: { x: '', y: '', xAt: 0, yAt: 0 },
+    velocity: { x: 0, y: 0 },
+    lastPalm: null,
     starHold: 0,
     starNear: false,
     lastUiCheck: 0,
@@ -3195,6 +3198,10 @@ function analyzeHand(landmarks) {
     angle < 100 || fingerCurls[index] > 0.5);
   const thumbExtended = distance(landmarks[4], landmarks[17]) / scale > 1.42 &&
     distance(landmarks[4], landmarks[5]) / scale > 0.62;
+  const thumbUp = thumbExtended &&
+    landmarks[4].y < landmarks[2].y - 0.1 * scale &&
+    landmarks[4].y < landmarks[5].y - 0.15 * scale &&
+    landmarks[4].y < palm.y - 0.45 * scale;
   const pinchRatio = distance(landmarks[4], landmarks[8]) / scale;
   const indexTipToPalm = tipToPalm[0];
   const thumbTipToPalm = distance(landmarks[4], palm) / scale;
@@ -3207,6 +3214,7 @@ function analyzeHand(landmarks) {
     fingerCurls,
     tipToPalm,
     thumbExtended,
+    thumbUp,
     extCount,
     pinchRatio,
     palm,
@@ -3217,7 +3225,7 @@ function analyzeHand(landmarks) {
     isOpen: extended.every(Boolean),
     isPoint: extended[0] && !extended[1] && !extended[2] && !extended[3],
     isPeace: extended[0] && extended[1] && !extended[2] && !extended[3],
-    isThumbs: thumbExtended && curled.every(Boolean),
+    isThumbs: thumbUp && curled.every(Boolean),
   };
 }
 
@@ -3231,11 +3239,13 @@ function rawGestureFromMetrics(metrics, wasPinching) {
     metrics.fingerPipAngles.every((angle) => angle < profile.fistPip) &&
     metrics.fingerPipAngles[0] < profile.fistIndexPip &&
     metrics.indexTipToPalm < profile.fistReach;
+  // A thumbs-up also curls all four fingers. Check the thumb direction before
+  // the generic fist rule, otherwise 点赞 is swallowed by 握拳.
+  if (metrics.isThumbs) return 'thumbs';
   if (fist) return 'fist';
   if (metrics.pinchRatio < pinchThreshold && metrics.indexTipToPalm >= profile.pinchReach) {
     return 'pinch';
   }
-  if (metrics.isThumbs) return 'thumbs';
   if (metrics.isPoint) return 'point';
   if (metrics.isPeace) return 'peace';
   if (metrics.isOpen) return 'open';
@@ -3292,9 +3302,13 @@ function handleNoHand() {
   state.hand.candidateCount = 0;
   state.hand.starHold = 0;
   state.hand.pinching = false;
+  state.hand.motion = { x: '', y: '', xAt: 0, yAt: 0 };
+  state.hand.velocity = { x: 0, y: 0 };
+  state.hand.lastPalm = null;
   if (performance.now() - (state.hand.lastSeen || 0) > 1200) {
     state.hand.prevGesture = 'none';
     state.hand.smooth = [];
+    state.hand.waveHistory = [];
   }
   updateGestureReadout('none');
   const ctx = $('#handCanvas')?.getContext('2d');
@@ -3324,6 +3338,7 @@ function processHandLandmarks(landmarks, handedness, now) {
     state.hand.candidateCount = 1;
   }
   if (state.hand.candidateCount >= profile.stability) state.hand.gesture = raw;
+  updateMotion(metrics, now);
 
   const tip = handScreenPoint(metrics.indexTip);
   state.hand.target.x = tip.x;
@@ -3337,8 +3352,9 @@ function processHandLandmarks(landmarks, handedness, now) {
     updateGestureHover();
   }
 
-  // Continuous movement: open hand steers the view and scales the tree.
-  if ((raw === 'open' || raw === 'peace') && now >= state.hand.navigationHoldUntil) {
+  // Motion is composable: fist/open/point can all steer while their pose does
+  // its own job. Only pinch freezes navigation so the cursor stays clickable.
+  if (raw !== 'pinch' && now >= state.hand.navigationHoldUntil) {
     const palmX = 1 - metrics.palm.x;
     const palmY = metrics.palm.y;
     const dx = palmX - 0.5;
@@ -3367,7 +3383,7 @@ function processHandLandmarks(landmarks, handedness, now) {
     sceneState.mixTarget = 1;
     showToast('张开五指 · 粒子散开，像一场绿色的雪');
   }
-  if (raw === 'open' || raw === 'peace') trackWave(metrics, now);
+  if (raw !== 'pinch') trackWave(metrics, now);
   else state.hand.waveHistory = [];
   if (gesture === 'thumbs' && previous !== 'thumbs') {
     triggerFireworks();
@@ -3454,25 +3470,58 @@ function setGestureSensitivity(value) {
   showToast(`识别手感：${profile.label} · 捏合与握拳会重新稳定`);
 }
 
+function updateMotion(metrics, now) {
+  const palmX = 1 - metrics.palm.x;
+  const palmY = metrics.palm.y;
+  const last = state.hand.lastPalm;
+  if (last && now > last.t) {
+    const dt = Math.max(0.016, (now - last.t) / 1000);
+    const vx = (palmX - last.x) / dt;
+    const vy = (palmY - last.y) / dt;
+    state.hand.velocity.x = lerp(state.hand.velocity.x, vx, 0.34);
+    state.hand.velocity.y = lerp(state.hand.velocity.y, vy, 0.34);
+    const motion = state.hand.motion;
+    if (Math.abs(state.hand.velocity.x) > 0.34) {
+      motion.x = state.hand.velocity.x > 0 ? 'right' : 'left';
+      motion.xAt = now;
+    } else if (now - motion.xAt > 190) {
+      motion.x = '';
+    }
+    if (Math.abs(state.hand.velocity.y) > 0.34) {
+      motion.y = state.hand.velocity.y < 0 ? 'up' : 'down';
+      motion.yAt = now;
+    } else if (now - motion.yAt > 190) {
+      motion.y = '';
+    }
+  }
+  state.hand.lastPalm = { x: palmX, y: palmY, t: now };
+}
+
+function gestureDisplay(gesture = state.hand.gesture) {
+  if (state.hand.waveUntil > nowMs()) return GESTURE_META.wave;
+  const base = GESTURE_META[gesture] || GESTURE_META.none;
+  const parts = [base.name];
+  if (state.hand.motion.y) {
+    parts.push(state.hand.motion.y === 'up' ? '↑ 放大' : '↓ 缩小');
+  }
+  if (state.hand.motion.x) {
+    parts.push(state.hand.motion.x === 'left' ? '← 左转' : '→ 右转');
+  }
+  return { ...base, name: parts.join(' · ') };
+}
+
 function updateGestureCursor() {
   const cursor = $('#gCursor');
   if (!cursor) return;
   cursor.style.transform = `translate3d(${state.hand.cursor.x}px, ${state.hand.cursor.y}px, 0)`;
   const label = cursor.querySelector('.g-label');
-  if (label) {
-    const meta = state.hand.waveUntil > nowMs()
-      ? GESTURE_META.wave
-      : (GESTURE_META[state.hand.gesture] || GESTURE_META.none);
-    label.textContent = meta.name;
-  }
+  if (label) label.textContent = gestureDisplay().name;
   cursor.classList.toggle('pinch', state.hand.rawGesture === 'pinch');
   cursor.classList.toggle('hover', Boolean(state.hand.hoverEl));
 }
 
 function updateGestureReadout(gesture) {
-  const meta = state.hand.waveUntil > nowMs()
-    ? GESTURE_META.wave
-    : (GESTURE_META[gesture] || GESTURE_META.none);
+  const meta = gestureDisplay(gesture);
   const name = $('#gestureName');
   const tip = $('#gestureTip');
   const glyph = $('#gestureGlyph');
@@ -5251,6 +5300,7 @@ window.__NOEL__ = {
   placeOrnament,
   pickTree,
   starWorldPosition,
+  trackWave,
   saveTree,
   buildOrnaments,
   refreshTreeVisuals,
