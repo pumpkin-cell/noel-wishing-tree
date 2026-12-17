@@ -161,3 +161,5 @@ deploy/                   Docker 部署、Caddy、备份
 tests/                    API + 浏览器验收
 data/                     运行时数据（不入库）
 ```
+
+每个文件的具体位置、职责和项目简介见 [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)。
