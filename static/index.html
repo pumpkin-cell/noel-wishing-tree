@@ -745,9 +745,91 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
+
+/* 青黛、朱漆与描金 */
+:root{
+  --gold:#ffda93;--muted:#c3c6bd;--green:#a1e2cc;
+  --font-serif:"STSong","Songti SC","SimSun",Georgia,serif;
+}
+#landscape{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.atmosphere{background:linear-gradient(#02091580,transparent 18%,transparent 70%,#020813ac)}
+.glass,.dialog-card,.studio{
+  background:linear-gradient(125deg,rgba(12,37,40,.95),rgba(8,17,26,.92));
+  border:1px solid #d7b27568;border-radius:14px;
+  box-shadow:inset 0 0 0 4px #101c21,inset 0 0 0 5px #f4cc8128,0 18px 50px #0004;
+}
+.identity h1,.dialog-head h2,.setting-label b,.owner-head h2{font-family:var(--font-serif);letter-spacing:.05em}
+.btn.primary{color:#fff3d6;background:linear-gradient(135deg,#c74532,#87201e);border:1px solid #ffc683ab;box-shadow:inset 0 0 0 2px #942620}
+.btn.primary:hover{box-shadow:0 4px 22px #dc4b334d}
+.ink-dot{display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid #ffd99899;margin-right:7px}
+.seal-choice{display:block;font-size:12px;line-height:1.8;color:var(--gold);cursor:pointer;margin:9px 0}
+.seal-choice input{accent-color:#bc3f28;vertical-align:middle}
+
+@media(max-width:900px){
+  #welcomeCard{top:68px;padding:11px 14px}
+  #welcomeCard :is(.lede,.privacy,.eyebrow,h1 br){display:none}
+  #welcomeCard h1{font-size:18px;max-width:none;margin:0}
+  #welcomeCard .identity-actions{margin-top:8px;flex-wrap:nowrap}
+  #welcomeCard .btn{min-width:0;flex:1;padding:8px 4px}
+  #welcomeCard .text-link{margin-top:6px;font-size:11px}
+}
+
+#inkPlane{height:122px;margin:10px 0 5px;position:relative;cursor:crosshair;touch-action:none;border-radius:7px;background:linear-gradient(transparent,#000),linear-gradient(90deg,#fff,transparent),var(--hue,#0fc)}
+#inkPlane i,#inkStops i{width:16px;height:16px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #0006,0 2px 6px #0007}
+#inkPlane i{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+#inkStops [aria-pressed=true]{background:#ffc7551a;border-color:var(--gold);color:var(--gold)}
+#inkHue{width:100%;height:14px;appearance:none;border-radius:8px;margin:9px 0 14px;background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red);cursor:pointer}
+#inkHue::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:3px solid white;box-shadow:0 1px 4px #000;border-radius:50%;background:transparent}
+.ink-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ink-tools input,.ink-tools button,#resetInk{background:#ffffff08;border:1px solid #ffd47944;border-radius:6px;color:var(--gold);padding:6px;font-size:11px}
+#inkHex{width:75px;font:13px monospace;text-transform:uppercase;color:white}
+#inkNative{width:30px;height:30px;padding:1px;cursor:pointer}
+#ornamentGrid .seg-btn{justify-content:flex-start;padding:4px 6px;font-size:12px}
+#ornamentGrid canvas{width:38px;height:42px}
+#ornamentGrid .active{border-color:#ecc47b;background:linear-gradient(110deg,#8f511e66,#ffdb9f0a)}
+#studio .setting-label b{font-size:13px}
+#studio .setting-group{margin-bottom:17px}
+@media(max-width:900px){
+  #studio{top:auto;max-height:49dvh;bottom:6px}
+  #studio .studio-head{padding:9px 15px}
+  #studio .studio-body{padding:12px 15px 36px;overscroll-behavior:contain}
+  body.studio-open .identity,body.studio-open .media-dock,body.studio-open .gesture-dock{visibility:hidden}
+}
+
+#studioStatus{color:var(--gold);letter-spacing:.04em;font-size:11px}
+
+#ballTools,.ornament-density,#ballSwatches,#ballTools label{display:flex;align-items:center;gap:7px}
+#ballTools,.ornament-density{margin:12px 0;font-size:12px;color:var(--gold);justify-content:space-between}
+#ballTools{flex-wrap:wrap}
+#ballColor{width:42px;height:30px;padding:0;background:none;cursor:pointer;border:0}
+#ballSwatches button{border:1px solid #ffe4b988;border-radius:50%;width:20px;height:20px;background:radial-gradient(circle at 32% 23%,#fffe,transparent 27%,transparent 54%,#0007),var(--ball)}
+#ballSwatches button[aria-pressed=true]{outline:1px solid var(--gold);outline-offset:2px}
+#ornamentCount{min-width:0;flex:1}
+#ornamentTotal{width:25px;text-align:right}
+#placeMode[aria-pressed=true]{background:#9d281b;border-color:var(--gold)}
+#undoOrnament:disabled{opacity:.45;cursor:default}
+.placement-tip{color:var(--muted);font-size:11px;line-height:1.6;margin:8px 0}
+body.placing #scene{cursor:crosshair}
+
+.gesture-dock.open .gesture-panel{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+
+#ornamentMode{background:#0003;border-radius:10px;padding:3px}
+#ornamentMode button[aria-pressed=true]{color:#fff4d9;background:#912e25;border-color:#ecc47b99}
+#ornamentGrid .seg-btn{position:relative;gap:5px}
+#ornamentGrid .seg-btn.active::after{content:"✓";position:absolute;top:3px;right:6px;font-size:12px;color:var(--gold)}
+#layerSummary{color:var(--gold);letter-spacing:.05em}
+#layerRows{display:grid;gap:7px;margin-bottom:10px}
+.layer-row{display:grid;grid-template-columns:1fr 30px 34px 30px 32px;gap:4px;align-items:center;font-size:12px}
+.layer-row button{background:#ffe9bd0a;border:1px solid #ffe9bd38;border-radius:7px;height:30px;color:var(--gold)}
+.layer-row output{text-align:center;font-variant-numeric:tabular-nums}
+.layer-row button:disabled{opacity:.4}
+#ornamentTip{min-height:18px}
+@media(max-width:440px){#ornamentGrid .seg-btn{font-size:11px}#ornamentGrid canvas{width:30px;height:34px}}
+
 </style>
 </head>
 <body>
+<canvas id="landscape" aria-hidden="true"></canvas>
 <canvas id="scene" aria-label="3D 圣诞树场景"></canvas>
 <div class="atmosphere" aria-hidden="true"></div>
 <canvas id="snowFx" aria-hidden="true"></canvas>
@@ -789,9 +871,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 </header>
 
 <section class="identity glass" id="welcomeCard">
-  <p class="eyebrow">A shared wishing tree</p>
+  <p class="eyebrow">冬夜寄愿　·　圣诞星愿树</p>
   <h1>把心愿，<br>挂进<em>星光</em>里。</h1>
-  <p class="lede">用一只手转动、聚散这棵树，把照片挂上枝头，再给下一位来客留一句祝福。每个人都可以拥有自己的树，也可以走进别人的夜色。</p>
+  <p class="lede">登录后，挂上照片，点亮树顶的星。也可以写一封祝福，留到圣诞零点再拆开。</p>
   <div class="identity-actions">
     <button class="btn primary" id="btnStartCamera" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
@@ -882,7 +964,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
         <button class="btn primary sm" id="btnCamera" type="button">开启手势</button>
       </div>
       <div class="gesture-tuning">
-        <span>识别手感</span>
+        <button class="btn sm" id="recenterHand" type="button">手腕回正</button><span>识别手感</span>
         <div class="gesture-sens" id="gestureSensitivity">
           <button data-gesture-sensitivity="stable" type="button">稳</button>
           <button data-gesture-sensitivity="standard" class="active" type="button">标准</button>
@@ -892,12 +974,12 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
       <div class="help-list">
         <div class="help-item"><span class="h-glyph">✊</span><div><b>握拳</b>粒子聚成树</div></div>
         <div class="help-item"><span class="h-glyph">🖐</span><div><b>张开</b>散开 / 移动控制</div></div>
-        <div class="help-item"><span class="h-glyph">🤏</span><div><b>捏合</b>点按钮 / 挂照片</div></div>
-        <div class="help-item"><span class="h-glyph">☝️</span><div><b>指树顶</b>点亮星星</div></div>
+        <div class="help-item"><span class="h-glyph">🤏</span><div><b>捏合</b>点按钮 / 挂饰或照片</div></div>
+        <div class="help-item"><span class="h-glyph">☝️</span><div><b>指树顶</b>停留 0.3 秒点亮</div></div>
         <div class="help-item"><span class="h-glyph">👋</span><div><b>挥手</b>快速左右摆两下</div></div>
         <div class="help-item"><span class="h-glyph">👍</span><div><b>点赞</b>许愿烟花</div></div>
       </div>
-      <div class="music-hint" style="margin-top:10px">手左右移动：旋转视角 · 手上下移动：缩放圣诞树 · 捏合可操控整个界面</div>
+      <div class="music-hint" style="margin-top:10px">转动手腕旋转视角，上下移动缩放。捏合一次后松开，再进行下一次操作。</div>
     </div>
   </div>
   <div class="gesture-bar" id="gestureBar" role="button" tabindex="0" aria-label="展开手势面板">
@@ -916,7 +998,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 <button class="studio-tab" id="studioTab" type="button">装饰工坊 · ATELIER</button>
 <aside class="studio glass" id="studio" aria-label="装饰工坊">
   <div class="studio-head">
-    <div><h2>装饰工坊</h2><p>ATELIER · 让这棵树像你</p></div>
+    <div><h2>装饰工坊</h2><p id="studioStatus" role="status">更改会自动保存</p></div>
     <button class="studio-close" id="studioClose" type="button" aria-label="关闭装饰工坊">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
@@ -924,12 +1006,53 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   <div class="studio-body" id="studioBody">
     <div id="studioOwner">
       <div class="setting-group">
+        <div class="setting-label"><b>冬夜画境</b><small>BACKGROUND</small></div>
+        <div class="seg" id="backgroundGrid"></div>
+      </div>
+      <div class="setting-group">
         <div class="setting-label"><b>树的色系</b><small>THEME</small></div>
         <div class="theme-grid" id="themeGrid"></div>
       </div>
       <div class="setting-group">
-        <div class="setting-label"><b>挂饰风格</b><small>ORNAMENTS</small></div>
+        <div class="setting-label"><b>挂饰混搭</b><small id="layerSummary"></small></div>
+        <div class="seg" id="ornamentMode">
+          <button type="button" class="seg-btn" id="autoMode" aria-pressed="true">自动混搭</button>
+          <button type="button" class="seg-btn" id="placeMode" aria-pressed="false">点树添加</button>
+        </div>
+        <p class="placement-tip" id="ornamentTip"></p>
         <div class="seg" id="ornamentGrid"></div>
+        <div id="ballTools" class="is-hidden">
+          <label>小球颜色 <input id="ballColor" type="color" value="#df2445"></label>
+          <div id="ballSwatches"></div>
+        </div>
+        <div id="layerControls">
+        <div class="slider-row ornament-density">
+          <label for="ornamentCount">总数</label>
+          <input type="range" id="ornamentCount" min="0" max="90" step="1" value="56">
+          <output id="ornamentTotal" for="ornamentCount">56</output>
+        </div>
+        <div id="layerRows"></div>
+        </div>
+        <div class="studio-foot">
+          <button class="btn sm" id="finishPlacing" type="button">结束添加</button>
+          <button class="btn sm" id="undoOrnament" type="button">撤回上一个</button>
+        </div>
+
+      </div>
+      <div class="setting-group">
+        <div class="setting-label"><b>粒子配色</b><button type="button" id="resetInk">跟随主题</button></div>
+        <div id="inkStops" class="seg">
+          <button class="seg-btn" type="button" data-stop="0"><i></i>树梢</button>
+          <button class="seg-btn" type="button" data-stop="1"><i></i>树底</button>
+        </div>
+        <div id="inkPlane" role="group" aria-label="拖动选择饱和度和明度"><i></i></div>
+        <input id="inkHue" aria-label="色相" type="range" min="0" max="360" step="1">
+        <div class="ink-tools">
+          <input id="inkNative" type="color" aria-label="打开系统取色器">
+          <input id="inkHex" aria-label="十六进制颜色" maxlength="7" spellcheck="false">
+          <button type="button" id="flatInk">整树同色</button>
+          <button type="button" id="flipInk">上下互换</button>
+        </div>
       </div>
       <div class="setting-group">
         <div class="setting-label"><b>树顶</b><small>TOPPER</small></div>
@@ -1021,7 +1144,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 <div class="modal" id="shareDialog" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="dialog-card">
     <div class="dialog-head">
-      <div><h2>把这棵树分享出去</h2><p>访客打开链接后，点击“开启手势”，浏览器才会询问摄像头权限。</p></div>
+      <div><h2>把这棵树分享出去</h2><p>朋友先看到一棵无名树，登录后即可赴约。</p></div>
       <button class="dialog-close" data-close-dialog type="button" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="dialog-body">
@@ -1046,10 +1169,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
       <div class="help-sections">
         <div class="help-section"><h3>手势</h3>
           <div class="help-row"><span class="hg">✊</span><div><b>握拳</b>漂浮的粒子重新聚成一棵圣诞树。</div></div>
-          <div class="help-row"><span class="hg">🖐</span><div><b>张开五指</b>粒子散开漂浮；左右移动旋转视角，上下移动缩放圣诞树。</div></div>
+          <div class="help-row"><span class="hg">🖐</span><div><b>张开五指</b>粒子散开漂浮；转动手腕旋转视角，上下移动缩放圣诞树。</div></div>
           <div class="help-row"><span class="hg">🤏</span><div><b>拇指与食指捏合</b>食指稍微伸出、拇指碰食指指尖，别把四指全攥进掌心；在树面上捏合会挂上当前照片/彩球。</div></div>
           <div class="help-row"><span class="hg">☝️</span><div><b>食指指向树顶</b>点亮伯利恒之星，触发粒子爆炸。</div></div>
-          <div class="help-row"><span class="hg">👋</span><div><b>快速挥手</b>像打招呼一样左右摆两下，全屏下雪；慢慢平移只会旋转视角，不会触发下雪。</div></div>
+          <div class="help-row"><span class="hg">👋</span><div><b>快速挥手</b>像打招呼一样左右摆两下，全屏下雪；慢慢平移不会触发下雪。</div></div>
           <div class="help-row"><span class="hg">👍</span><div><b>竖起拇指</b>触发一束许愿烟花。</div></div>
         </div>
         <div class="help-section"><h3>鼠标 / 触屏</h3>
@@ -1122,9 +1245,20 @@ const MODEL_SOURCES = [
   '/assets/hand_landmarker.task',
 ];
 
+const landscapes = {
+  jade: ['青山霁月', '#061720', '#33716d', '#08272b'],
+  rouge: ['朱砂映雪', '#200f21', '#a24539', '#331320'],
+  blue: ['黛蓝寒江', '#080d28', '#536ca2', '#121d3b'],
+  night: ['玄夜繁星', '#010205', '#100f19', '#040409'],
+};
 const DEFAULT_TREE = {
+  particleColors: null,
+  background: 'jade',
   theme: 'emerald',
   ornamentStyle: 'classic',
+  ornamentCount: 56,
+  ornamentLayers: { classic: 28, brocade: 28 },
+  ballColor: '#df2445',
   topper: 'star',
   glow: 0.76,
   snow: 0.55,
@@ -1162,10 +1296,15 @@ const THEMES = {
 };
 
 const ORNAMENT_STYLES = {
-  classic: { label: '经典红金', glyph: '●' },
-  candy: { label: '缤纷糖果', glyph: '✿' },
-  ice: { label: '冰晶银蓝', glyph: '❄' },
-  starlight: { label: '星河金箔', glyph: '✦' },
+  classic: { label: '宫灯流苏' },
+  candy: { label: '薄荷糖杖' },
+  ice: { label: '琉璃雪晶' },
+  starlight: { label: '鎏金星月' },
+  ball: { label: '纯色小球' },
+  brocade: { label: '描金彩球' },
+  bell: { label: '圣诞金铃' },
+  fan: { label: '翠羽折扇' },
+  knot: { label: '如意福结' },
 };
 
 const TOPPERS = {
@@ -1375,8 +1514,10 @@ const state = {
     target: { x: innerWidth * 0.5, y: innerHeight * 0.5 },
     hoverEl: null,
     pinching: false,
-    pinchLatch: false,
-    lastWave: 0,
+    releaseFrames: 0,
+    starStarted: null,
+    lastSeen: null,
+    lastWave: -Infinity,
     waveHistory: [],
     waveUntil: 0,
     navigationHoldUntil: 0,
@@ -1444,10 +1585,10 @@ const sceneState = {
     userTheta: 0.18,
     userPhi: 1.36,
     userZoomed: false,
-    userRadius: isMobile ? 17.8 : 14.6,
+    userRadius: isMobile ? 25.5 : 18.8,
     theta: 0.18,
     phi: 1.36,
-    radius: isMobile ? 17.8 : 14.6,
+    radius: isMobile ? 25.5 : 18.8,
     handYaw: 0,
     dragging: false,
     lastX: 0,
@@ -1747,7 +1888,7 @@ function initScene() {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: !isMobile,
-    alpha: false,
+    alpha: true,
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isMobile ? 1.6 : 2));
@@ -1759,7 +1900,8 @@ function initScene() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x010302);
+  paintLandscape();
+  window.addEventListener('resize', paintLandscape);
   scene.fog = new THREE.FogExp2(0x010302, 0.0155);
 
   const camera = new THREE.PerspectiveCamera(39, innerWidth / innerHeight, 0.1, 120);
@@ -1820,6 +1962,81 @@ function initScene() {
   resizeScene();
   bindPointerControls();
   requestAnimationFrame(animateScene);
+}
+
+// Draw the ink landscape once per scene change, outside the WebGL loop.
+function paintLandscape() {
+  const canvas = $('#landscape');
+  const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio, 2);
+  canvas.width = w * d;
+  canvas.height = h * d;
+  const c = canvas.getContext('2d');
+  c.scale(d, d);
+  const [, sky, mist, ink] = landscapes[state.tree.background] || landscapes.jade;
+  const wash = c.createLinearGradient(0, 0, 0, h);
+  wash.addColorStop(0, sky);
+  wash.addColorStop(.63, mist);
+  wash.addColorStop(1, ink);
+  c.fillStyle = wash;
+  c.fillRect(0, 0, w, h);
+  if (state.tree.background === 'night') return;
+
+  const random = mulberry32(1225);
+  const x = w * .81, y = h * .245, r = Math.min(w, h) * .071;
+  const disc = (x, y, size, fill) => {
+    c.beginPath();
+    c.arc(x, y, size, 0, 2 * Math.PI);
+    c.fillStyle = fill;
+    c.fill();
+  };
+  const halo = c.createRadialGradient(x, y, r, x, y, r * 4);
+  halo.addColorStop(0, '#ffda943d');
+  halo.addColorStop(1, '#ffda9400');
+  disc(x, y, r * 4, halo);
+  disc(x, y, r, '#ffe5b3');
+  c.strokeStyle = '#ffe1a276';
+  disc(x, y, r * 1.12, 'transparent');
+  c.stroke();
+  for (let i = 0; i < 36; i++) {
+    c.fillStyle = '#ffedc430';
+    c.fillRect(x + (random() - .65) * r * 6, y + random() * r, random() * r * 2, random() * 2);
+  }
+  for (let layer = 0; layer < 5; layer++) {
+    c.beginPath();
+    c.moveTo(0, h);
+    for (let i = 0; i <= w + 2; i += 2) {
+      const t = i / w, a = t * 18 + layer * 4;
+      const ridge = .41 + layer * .1 + .18 * Math.sin(Math.PI * t)
+        + .075 * Math.sin(a) + .03 * Math.sin(2.7 * a) + .009 * Math.sin(9 * a);
+      c.lineTo(i, h * ridge + random() * 3);
+    }
+    c.lineTo(w, h);
+    c.fillStyle = ink;
+    c.globalAlpha = .32 + layer * .14;
+    c.fill();
+    c.strokeStyle = '#eac88b75';
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+  // A winter plum bough framing the moon.
+  function twig(px, py, angle, length, level) {
+    const endX = px + length * Math.cos(angle), endY = py + length * Math.sin(angle);
+    c.beginPath();
+    c.moveTo(px, py);
+    c.lineTo(endX, endY);
+    c.lineCap = 'round';
+    c.lineWidth = level * 1.45;
+    c.strokeStyle = '#180f19';
+    c.stroke();
+    if (level > 1) {
+      for (const side of [-1, 1]) twig(endX, endY, angle + side * (.18 + random() * .6), length * .72, level - 1);
+    } else {
+      const radius = 2 + random() * 4;
+      for (let i = 0; i < 5; i++) disc(endX + radius * Math.cos(i * 1.257), endY + radius * Math.sin(i * 1.257), radius * .83, i % 2 ? '#ec7769' : '#b73541');
+      disc(endX, endY, radius * .48, '#ffce72');
+    }
+  }
+  twig(w + 4, h * .135, 3.35, Math.min(w * .084, h * .11), 6);
 }
 
 function buildBackground() {
@@ -1892,9 +2109,10 @@ function buildBackground() {
 function buildGround() {
   const scene = sceneState.scene;
   const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(22, 96),
+    new THREE.CircleGeometry(4.65, 96),
     new THREE.MeshStandardMaterial({
-      color: 0x06110b,
+      color: 0x0c292b,
+      transparent: true, opacity: .58,
       roughness: 0.68,
       metalness: 0.3,
     }),
@@ -1933,18 +2151,12 @@ function buildGround() {
   ring.position.y = -3.21;
   scene.add(ring);
 
-  if (!isMobile) {
-    const snowGeo = new THREE.SphereGeometry(0.5, 8, 6);
-    const snowMat = new THREE.MeshStandardMaterial({ color: 0xa6c4b4, roughness: 0.8, metalness: 0.1 });
-    for (let i = 0; i < 18; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const radius = 3.4 + Math.random() * 8;
-      const mound = new THREE.Mesh(snowGeo, snowMat);
-      mound.scale.set(0.9 + Math.random() * 1.8, 0.06 + Math.random() * 0.1, 0.9 + Math.random() * 1.8);
-      mound.position.set(Math.cos(angle) * radius, -3.22, Math.sin(angle) * radius);
-      mound.receiveShadow = true;
-      scene.add(mound);
-    }
+  for (const radius of [4.42, 4.56]) {
+    const edge = new THREE.Mesh(new THREE.RingGeometry(radius, radius + .022, 128),
+      new THREE.MeshBasicMaterial({color: 0xffcc72, transparent: true, opacity: .68, side: THREE.DoubleSide}));
+    edge.rotation.x = -Math.PI / 2;
+    edge.position.y = -3.2;
+    scene.add(edge);
   }
 }
 
@@ -1961,7 +2173,6 @@ function buildParticleTree() {
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const seeds = new Float32Array(count);
-  const color = new THREE.Color();
   for (let i = 0; i < count; i++) {
     const tier = Math.floor(Math.random() * 27);
     const t = clamp((tier + Math.random() * 0.94) / 27, 0, 1);
@@ -1985,16 +2196,10 @@ function buildParticleTree() {
     scatters[i * 3 + 1] = 2.4 + scatterRadius * Math.cos(scatterPhi) * 0.72;
     scatters[i * 3 + 2] = scatterRadius * Math.sin(scatterPhi) * Math.sin(scatterTheta);
 
-    const roll = Math.random();
-    if (roll < 0.08) color.setHSL(0.115, 1, 0.64);
-    else if (roll < 0.125) color.setHSL(0.982, 0.9, 0.63);
-    else if (roll < 0.175) color.setHSL(0.53, 0.8, 0.79);
-    else if (roll < 0.27 && branch > 0.72) color.setHSL(0.39, 0.25, 0.82);
-    else color.setHSL(0.365 + Math.random() * 0.045, 0.55 + Math.random() * 0.35, 0.38 + Math.random() * 0.26);
-
-    colors[i * 3] = color.r * 1.15;
-    colors[i * 3 + 1] = color.g * 1.15;
-    colors[i * 3 + 2] = color.b * 1.15;
+    // Height, luminance and an occasional pinpoint of warm light.
+    colors[i * 3] = t;
+    colors[i * 3 + 1] = .42 + Math.random() * .68;
+    colors[i * 3 + 2] = Math.random() < .035 ? 1 : 0;
     sizes[i] = 0.95 + Math.random() * 2.2;
     seeds[i] = Math.random();
   }
@@ -2007,6 +2212,8 @@ function buildParticleTree() {
   geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
 
   const uniforms = {
+    uCrown: { value: new THREE.Color() },
+    uRoots: { value: new THREE.Color() },
     uTime: { value: 0 },
     uMix: { value: 0 },
     uPixelRatio: { value: Math.min(devicePixelRatio || 1, 2) },
@@ -2021,6 +2228,8 @@ function buildParticleTree() {
       uniform float uPixelRatio;
       uniform float uGlow;
       uniform float uEnergy;
+      uniform vec3 uCrown;
+      uniform vec3 uRoots;
       attribute vec3 aScatter;
       attribute vec3 aColor;
       attribute float aSize;
@@ -2039,7 +2248,9 @@ function buildParticleTree() {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_PointSize = aSize * uPixelRatio * (1.0 + uEnergy * 0.55) * (64.0 / max(1.0, -mv.z));
         gl_Position = projectionMatrix * mv;
-        vColor = aColor;
+        vec3 tint = mix(uRoots, uCrown, smoothstep(.05, .96, aColor.x));
+        float shimmer = .86 + .14 * sin(uTime * 2.4 + aSeed * 120.);
+        vColor = mix(tint * aColor.y * shimmer, vec3(1., .74, .34), aColor.z);
         vAlpha = mix(0.62, 0.96, m) * (0.62 + uGlow * 0.48);
       }
     `,
@@ -2065,6 +2276,7 @@ function buildParticleTree() {
   group.add(points);
   sceneState.particleSystem = points;
   sceneState.particleUniforms = uniforms;
+  tintParticles();
 
   const coneGlow = new THREE.Mesh(
     new THREE.ConeGeometry(TREE_R * 0.88, TREE_H, 64, 1, true),
@@ -2156,6 +2368,20 @@ function buildTreeCore() {
   );
   group.add(tube);
   sceneState.garlandTube = tube;
+  const beads = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(1, 10, 8),
+    new THREE.MeshStandardMaterial({color:0xffdf95, metalness:.52, roughness:.23, emissive:0x985518}),
+    360
+  );
+  const bead = new THREE.Object3D();
+  for (let i=0; i<beads.count; i++) {
+    bead.position.copy(curve.getPointAt(i/beads.count));
+    bead.position.y -= .075 + .11*Math.abs(Math.sin(i*Math.PI/15));
+    bead.scale.setScalar(i%5 === 0 ? .046 : .022);
+    bead.updateMatrix();
+    beads.setMatrixAt(i,bead.matrix);
+  }
+  group.add(beads);
 
   const bulbGeo = new THREE.BufferGeometry();
   const bulbPositions = new Float32Array(bulbs.length * 3);
@@ -2192,18 +2418,49 @@ function positionOnTree(u, v, extra = 0) {
   );
 }
 
-function makeBauble(colorHex, scale = 1) {
+let brocadeMap;
+function brocade() {
+  if (brocadeMap) return brocadeMap;
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const c = canvas.getContext('2d');
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, 512, 256);
+  c.strokeStyle = '#ffe394';
+  c.lineWidth = 4;
+  for (let x = 0; x <= 512; x += 64) {
+    c.beginPath();
+    c.moveTo(x, 128);
+    c.lineTo(x + 32, 98);
+    c.lineTo(x + 64, 128);
+    c.lineTo(x + 32, 158);
+    c.closePath();
+    c.stroke();
+    c.fillStyle = '#fff3be';
+    c.fillRect(x + 26, 122, 12, 12);
+  }
+  for (const y of [70, 79, 175, 184]) c.fillRect(0, y, 512, 4);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  brocadeMap = tex;
+  return tex;
+}
+
+function makeBauble(colorHex, scale = 1, plain = false) {
   const group = new THREE.Group();
-  const geo = sceneState.baubleGeo || (sceneState.baubleGeo = new THREE.SphereGeometry(0.16, 14, 10));
+  const geo = sceneState.baubleGeo || (sceneState.baubleGeo = new THREE.SphereGeometry(0.16, 24, 16));
   const capGeo = sceneState.capGeo || (sceneState.capGeo = new THREE.CylinderGeometry(0.042, 0.05, 0.07, 8));
   const material = new THREE.MeshStandardMaterial({
     color: colorHex,
-    metalness: 0.72,
-    roughness: 0.19,
-    emissive: new THREE.Color(colorHex).multiplyScalar(0.15),
-    emissiveIntensity: 0.8,
+    metalness: plain ? .28 : .72,
+    roughness: plain ? .18 : .19,
+    emissive: plain ? colorHex : 0xffffff,
+    emissiveMap: plain ? null : brocade(),
+    emissiveIntensity: plain ? .36 : .8,
   });
   const ball = new THREE.Mesh(geo, material);
+  ball.name = plain ? "plain-ball" : "brocade-ball";
   ball.castShadow = true;
   group.add(ball);
   const cap = new THREE.Mesh(capGeo, new THREE.MeshStandardMaterial({
@@ -2219,6 +2476,7 @@ function makeBauble(colorHex, scale = 1) {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   }));
+  halo.name = "ball-halo";
   halo.scale.setScalar(0.58);
   group.add(halo);
   group.scale.setScalar(scale);
@@ -2260,6 +2518,13 @@ function makePhotoFrame(item) {
   });
   const border = new THREE.Mesh(new THREE.PlaneGeometry(0.93, 1.13), borderMat);
   group.add(border);
+  const corner = new THREE.Mesh(new THREE.OctahedronGeometry(.055),
+    new THREE.MeshStandardMaterial({ color: 0xb51f28, emissive: 0x751517 }));
+  for (const x of [-.412, .412]) for (const y of [-.512, .512]) {
+    const gem = corner.clone();
+    gem.position.set(x, y, .014);
+    group.add(gem);
+  }
   const inner = new THREE.Mesh(new THREE.PlaneGeometry(0.77, 0.97), new THREE.MeshBasicMaterial({
     color: 0x0a1911, side: THREE.DoubleSide,
   }));
@@ -2306,11 +2571,185 @@ function makePhotoFrame(item) {
   return group;
 }
 
+// The same four illustrations appear in the picker and on the rotating tree.
+const pendants = new Map();
+function pendantArt(style) {
+  if (pendants.has(style)) return pendants.get(style);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const c = canvas.getContext('2d');
+  c.translate(128,128);
+  c.lineCap = c.lineJoin = 'round';
+  function enamel(...colors) {
+    const g = c.createLinearGradient(-85,-45,75,48);
+    colors.forEach((color,i) => g.addColorStop(i/(colors.length-1),color));
+    return g;
+  }
+  const gold = enamel('#b14d12','#ffe39b','#fffbdb','#e99621','#fff6b0');
+  function trace(path,fill,stroke,width=4) {
+    const shape = new Path2D(path);
+    if (fill) { c.fillStyle = fill; c.fill(shape); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(shape); }
+  }
+  function star(x,y,r) {
+    c.save();
+    c.translate(x,y);
+    c.scale(r/32,r/32);
+    trace('M0 -32 L8 -10 33 -8 14 7 20 31 0 17 -20 31 -14 7 -33 -8 -8 -10Z',gold,'#fff8c5',3);
+    trace('M0 -32 L0 0 33 -8 14 7 0 0 20 31 0 17 0 0 -20 31 -14 7 0 0 -33 -8 -8 -10Z','#dc832a');
+    c.restore();
+  }
+  trace('M0 -128V-63',null,gold,3);
+  if (style === 'ball' || style === 'brocade') {
+    trace('M-22 -91H22V-62H-22Z',gold);
+    const gloss = c.createRadialGradient(-36,-35,1,0,6,90);
+    ['#ffffff','#ff9090','#e42843','#880e2c','#490b1f'].forEach((v,i)=>gloss.addColorStop(i/4,v));
+    trace('M0 -78 A87 87 0 1 1 -.1 -78 Z',gloss);
+    if (style === 'brocade') {
+      trace('M-84 -10H84 M-84 25H84 M-84 8L-56 -10 -28 8 0 -10 28 8 56 -10 84 8',null,gold,8);
+    }
+  } else if (style === 'bell') {
+    trace('M-23 60 A24 24 0 1 0 23 60',gold,'#fff4bd');
+    trace('M-88 59 Q-56 37 -55 -9 C-52 -88 52 -88 55 -9 Q56 37 88 59 Z',
+      enamel('#98400a','#ffba20','#fffdd4','#eca227','#924210'),gold,6);
+    trace('M-78 47 Q0 32 78 47 M-87 60 Q0 48 87 60',null,'#ffec95',9);
+    trace('M0 -63 Q-88 -131 -66 -59 Q-56 -27 0 -63 Q83 -25 66 -87 Q59 -111 0 -63Z','#d40e29',gold,5);
+    star(0,-64,18);
+    trace('M-51 26 Q0 13 51 26',null,'#b85711',5);
+  } else if (style === 'fan') {
+    trace('M0 68 L-111 -35 Q0 -157 111 -35Z',enamel('#005a50','#69edb7','#016664'),gold,6);
+    for (let i=-5;i<=5;i++) {
+      const t=i/5;
+      trace(`M0 68 L${111*t} ${-96+61*t*t}`,null,gold,3);
+    }
+    trace('M-89 -14 Q0 -103 89 -14',null,'#fff5bd',6);
+    trace('M0 68L-9 114H9Z','#e83322',gold,3);
+    star(0,55,17);
+    for(const x of [-44,0,44]) star(x,x ? -45 : -56,12);
+  } else if (style === 'knot') {
+    trace('M0 46 L-15 115 H15 Z','#cc1021',gold,4);
+    c.save();
+    c.translate(0,-19);
+    for(let j=0;j<4;j++) {
+      const loop='M-49 12 L14 -51 C62 -103 100 -52 56 -13 L-10 53';
+      trace(loop,null,'#ffc66c',21);
+      trace(loop,null,'#d9172c',14);
+      trace(loop,null,'#ff7771',3);
+      c.rotate(Math.PI/2);
+    }
+    trace('M0 -41L41 0 0 41 -41 0Z','#a60b24',gold,6);
+    star(0,0,26);
+    c.restore();
+  } else if (style === 'classic') {
+    trace('M-6 56 L-17 117 Q0 124 17 117 L6 56Z','#f63716',gold,3);
+    trace('M0 57 V119 M-6 85 L-9 116 M6 85 L9 116',null,'#ffbd56',3);
+    trace('M-44 -78H44V-56H-44Z M-39 37H39V58H-39Z',gold,'#8b300e');
+    trace('M-40 -62 C-116 -49 -116 32 -40 45 H40 C116 32 116 -49 40 -62Z',
+      enamel('#71091b','#e21316','#ff6930','#e31915','#7f081e'),gold,6);
+    for(const side of [-1,1]) {
+      c.save();
+      c.scale(side,1);
+      trace('M36 -61 C74 -37 74 19 36 45 M15 -61 Q32 -6 15 45',null,'#ffb94c',4);
+      c.restore();
+    }
+    trace('M0 -48 L38 -9 0 31 -38 -9Z','#a81014',gold,4);
+    star(0,-10,21);
+  } else if (style === 'ice') {
+    for(let i=0;i<6;i++) {
+      c.rotate(Math.PI/3);
+      trace('M0 -108 L11 -85 6 -34 24 -17 0 0 -24 -17 -6 -34 -11 -85Z','#81ceff','#eaffff',5);
+      trace('M-27 -79 L0 -55 27 -79 M-22 -51 L0 -32 22 -51',null,'#e7ffff',9);
+      trace('M0 -92 L0 -8 11 -28Z','#2886e6');
+      trace('M0 -44 L36 -21 36 0',null,'#9defff',5);
+    }
+    trace('M0 -28 L25 -14 25 14 0 28 -25 14 -25 -14Z','#498fe9','#fff',6);
+    star(0,0,16);
+  } else if (style === 'candy') {
+    c.rotate(.48);
+    const cane = 'M-22 102V-51 A45 45 0 1 1 68 -51V-40';
+    trace(cane,null,'#b22842',43);
+    trace(cane,null,'#fffbea',37);
+    c.lineCap = 'butt';
+    c.setLineDash([18,19]);
+    trace(cane,null,'#ef2442',37);
+    c.setLineDash([]);
+    trace('M-30 97V-50 A53 53 0 0 1 76 -50',null,'#ffffffaa',6);
+    trace('M-20 0 Q-95 -49 -78 11 Q-77 37 -20 0 Q44 29 36 -16 Q28 -41 -20 0Z','#009e79',gold,6);
+    star(-20,0,20);
+  } else {
+    trace('M24 -92 A93 93 0 1 0 92 19 A76 76 0 0 1 24 -92Z',gold,'#fff5b1',5);
+    trace('M-21 -76 Q-115 6 -8 70',null,'#d67b19',5);
+    star(38,-40,44);
+    star(-8,2,17);
+    star(83,-85,14);
+    trace('M-21 89V110',null,gold,4);
+    star(-21,108,14);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.SpriteMaterial({ map:texture, alphaTest:.12, toneMapped:false });
+  pendants.set(style,material);
+  return material;
+}
+
+function makePendant(style,scale) {
+  const jewel = new THREE.Sprite(pendantArt(style));
+  jewel.scale.setScalar(.68 * scale);
+  return jewel;
+}
+
+function retireDecor(group) {
+  if (!group) return;
+  group.removeFromParent();
+  const geometries = new Set(), materials = new Set();
+  group.traverse(obj => {
+    if (obj.isMesh || obj.isLine) geometries.add(obj.geometry);
+    if (obj.material) materials.add(obj.material);
+  });
+  for (const geo of geometries) {
+    if (geo !== sceneState.baubleGeo && geo !== sceneState.capGeo) geo.dispose();
+  }
+  for (const mat of materials) {
+    if (![...pendants.values()].includes(mat)) mat.dispose();
+  }
+}
+
+function makeOrnament(kind, scale, color) {
+  if (kind === 'ball') return makeBauble(color, scale * 1.12, true);
+  if (kind === 'brocade') return makeBauble(color, scale * .95);
+  return makePendant(kind, scale);
+}
+
+// Distribute each style around the full tree. Reserve earlier layers first
+// and fit new pendants into the nearest unoccupied branch slots.
+function ornamentSlots(layers) {
+  const slots = new Map();
+  const available = Array.from({length:90}, (_,i) => ({
+    i, u:(i * .61803399 + .07) % 1, height:(i + .5)/90,
+  }));
+  for (const [kind, count] of Object.entries(layers)) {
+    const offset = (hashString(kind) >>> 0) / 4294967296;
+    for (let j = 0; j < count && available.length; j++) {
+      const u = (offset + j * .61803399) % 1;
+      const height = (j + .5) / count;
+      let best = 0, distance = Infinity;
+      for (let k = 0; k < available.length; k++) {
+        const slot = available[k];
+        const dx = Math.abs(slot.u - u);
+        const d = Math.min(dx,1-dx)**2 + (slot.height - height)**2;
+        if (d < distance) { best = k; distance = d; }
+      }
+      slots.set(available.splice(best,1)[0].i, kind);
+    }
+  }
+  return slots;
+}
+
 function buildOrnaments() {
   if (!sceneState.treeGroup) return;
   for (const key of ['baubleGroup', 'customBaubleGroup', 'photoGroup']) {
     const existing = sceneState[key];
-    if (existing) sceneState.treeGroup.remove(existing);
+    retireDecor(existing);
   }
   const baubleGroup = new THREE.Group();
   const customGroup = new THREE.Group();
@@ -2323,22 +2762,19 @@ function buildOrnaments() {
   sceneState.photoGroup = photoGroup;
 
   const theme = THEMES[state.tree.theme] || THEMES.emerald;
-  const palette = [...theme.baubles];
-  const style = state.tree.ornamentStyle;
-  if (style === 'candy') palette.push('#ff9fc4', '#a8ffe4', '#fff3fa', '#ffdd7a');
-  if (style === 'ice') palette.splice(0, palette.length, '#a8e8ff', '#e8fbff', '#7ebcff', '#d7c7ff', '#ffd479');
-  if (style === 'starlight') palette.splice(0, palette.length, '#ffd479', '#fff0bb', '#f2a43a', '#fffaf0', '#e65a4f');
-  const seed = hashString(`${state.profile?.user?.username || 'guest'}|${state.tree.theme}|${style}`);
-  const random = mulberry32(seed);
-  const count = isMobile ? 30 : 44;
-  for (let i = 0; i < count; i++) {
-    const u = random();
-    const v = 0.055 + Math.pow(random(), 0.83) * 0.82;
-    const scale = 0.62 + random() * 0.72;
-    const color = palette[Math.floor(random() * palette.length)];
-    const bauble = makeBauble(color, scale);
+  const seed = hashString(state.profile?.user?.username || 'guest');
+  for (const [i, kind] of ornamentSlots(state.tree.ornamentLayers)) {
+    const random = mulberry32(seed + i);
+    const u = (i * .61803399 + .07 + random() * .03) % 1;
+    const v = .055 + .8 * (1 - Math.pow(1 - i/90, .68));
+    const scale = (1.18 - .38*v) * (.93 + random()*.15);
+    const color = kind === 'ball' ? state.tree.ballColor : theme.baubles[Math.floor(random() * theme.baubles.length)];
+    const bauble = makeOrnament(kind, scale, color);
+    bauble.userData.style = kind;
     bauble.position.copy(positionOnTree(u, v, 0.11 + scale * 0.035));
-    bauble.rotation.y = random() * Math.PI * 2;
+    if (!bauble.isSprite) bauble.rotation.y = random() * Math.PI * 2;
+    bauble.userData.azimuth = u * Math.PI * 2;
+    bauble.userData.size = bauble.scale.x;
     baubleGroup.add(bauble);
   }
 
@@ -2351,19 +2787,21 @@ function buildOrnaments() {
       frame.rotation.x = -0.045;
       photoGroup.add(frame);
     } else if (item.type === 'bauble') {
-      const bauble = makeBauble(item.color || '#ffd479', scale * 0.94);
+      const kind = item.style || state.tree.ornamentStyle;
+      const bauble = makeOrnament(kind, scale * 1.2, item.color || state.tree.ballColor);
       bauble.position.copy(positionOnTree(item.u, item.v, 0.12));
-      bauble.rotation.y = item.u * Math.PI * 2;
+
       customGroup.add(bauble);
     }
   }
 
   sceneState.treeGroup.add(baubleGroup, customGroup, photoGroup);
+  $('#undoOrnament').disabled = !state.tree.ornaments.length;
 }
 
 function buildStar() {
   const old = sceneState.starGroup;
-  if (old) sceneState.treeGroup.remove(old);
+  retireDecor(old);
   const group = new THREE.Group();
   group.name = 'topper';
   group.position.set(0, BASE_Y + TREE_H + 0.62, 0);
@@ -2372,6 +2810,10 @@ function buildStar() {
   const theme = THEMES[state.tree.theme] || THEMES.emerald;
   const topper = state.tree.topper || 'star';
   let mainMesh = null;
+  const filigree = new THREE.MeshBasicMaterial({ color: 0xffd483, transparent: true, opacity: .78 });
+  for (const radius of [.68, .735]) {
+    group.add(new THREE.Mesh(new THREE.TorusGeometry(radius, .009, 5, 80), filigree));
+  }
 
   if (topper === 'snowflake') {
     const iceMat = new THREE.MeshStandardMaterial({
@@ -2383,6 +2825,7 @@ function buildStar() {
       arm.rotation.z = (i / 6) * Math.PI * 2;
       arm.rotation.x = Math.PI / 2;
       arm.position.y = 0.13;
+      if (!mainMesh) mainMesh = arm;
       group.add(arm);
       for (let j = 0; j < 2; j++) {
         const side = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.018, 0.3, 4), iceMat);
@@ -2391,7 +2834,7 @@ function buildStar() {
         group.add(side);
       }
     }
-    mainMesh = group.children[0];
+
   } else if (topper === 'comet') {
     const core = new THREE.Mesh(
       new THREE.SphereGeometry(0.32, 18, 14),
@@ -2414,11 +2857,13 @@ function buildStar() {
   } else {
     const shape = new THREE.Shape();
     const spikes = 5;
+    const tips = [];
     for (let i = 0; i < spikes * 2; i++) {
       const radius = i % 2 === 0 ? 0.82 : 0.36;
-      const angle = -Math.PI / 2 + (i / (spikes * 2)) * Math.PI * 2;
+      const angle = Math.PI / 2 + (i / (spikes * 2)) * Math.PI * 2;
       const x = Math.cos(angle) * radius;
       const y = Math.sin(angle) * radius;
+      tips.push(new THREE.Vector3(x, y, .13));
       if (i === 0) shape.moveTo(x, y);
       else shape.lineTo(x, y);
     }
@@ -2437,6 +2882,14 @@ function buildStar() {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = true;
     group.add(mesh);
+    const crest = new THREE.Vector3(0,0,.4);
+    const facets = tips.flatMap((tip,i) => [crest, tip, tips[(i+1)%tips.length]]);
+    const cut = new THREE.BufferGeometry().setFromPoints(facets);
+    cut.computeVertexNormals();
+    const gold = new THREE.MeshStandardMaterial({
+      color: 0xffd368, metalness:.55, roughness:.25, emissive:0x915517,
+    });
+    group.add(new THREE.Mesh(cut, gold));
     mainMesh = mesh;
   }
   sceneState.starMesh = mainMesh;
@@ -2580,8 +3033,15 @@ function buildGifts() {
     gift.add(bandB);
     const bow = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 5, 12), ribbonMat);
     bow.position.y = height + 0.08;
-    bow.rotation.x = Math.PI / 2;
-    gift.add(bow);
+    bow.scale.set(1.55, .72, 1);
+    bow.position.x = .137;
+    bow.rotation.z = .42;
+    const loop = bow.clone();
+    loop.position.x *= -1;
+    loop.rotation.z *= -1;
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(width + .03, .035, depth + .03), ribbonMat);
+    lid.position.y = height * .84;
+    gift.add(bow, loop, lid);
     gift.position.set(Math.cos(angle) * radius, -3.22, Math.sin(angle) * radius);
     gift.rotation.y = -angle + random() * 0.5;
     group.add(gift);
@@ -2593,9 +3053,10 @@ function buildGifts() {
 function applyTheme(theme) {
   if (!theme) return;
   sceneState.theme = theme;
+  tintParticles();
   sceneState.rim.color.setHex(theme.rim);
   sceneState.warm.color.setHex(theme.warm);
-  if (sceneState.coneGlow) sceneState.coneGlow.material.color.setHex(theme.cone);
+
   if (sceneState.groundGlow) sceneState.groundGlow.material.color.set(theme.css);
   if (sceneState.starHalo) sceneState.starHalo.material.color.set(theme.accent);
   if (sceneState.starLight) sceneState.starLight.color.set(theme.accent);
@@ -2841,22 +3302,35 @@ function placeOrnament(u, v, source = 'gesture') {
   }
   const theme = THEMES[state.tree.theme] || THEMES.emerald;
   const color = theme.baubles[Math.floor(Math.random() * theme.baubles.length)];
+  const kind = state.placing ? state.brushStyle : state.tree.ornamentStyle;
   const item = state.selectedPhoto
     ? { type: 'photo', url: state.selectedPhoto, u, v, scale: 0.9, color }
-    : { type: 'bauble', u, v, scale: 0.9, color };
+    : { type: 'bauble', u, v, scale: 0.9, style: kind,
+        color: kind === 'ball' ? (state.placing ? state.brushColor : state.tree.ballColor) : color };
   state.tree.ornaments = [...(state.tree.ornaments || []), item];
   buildOrnaments();
   sceneState.treeGroup.updateMatrixWorld(true);
   const world = positionOnTree(u, v, 0.5).applyMatrix4(sceneState.treeGroup.matrixWorld);
   triggerExplosion(world, false);
   playChime(880);
-  const label = state.selectedPhoto ? '照片挂饰' : '一颗彩球';
-  showToast(`${label}挂上去了 · 记得保存`);
+  const label = state.selectedPhoto ? '照片挂饰' : ORNAMENT_STYLES[kind].label;
+  showToast(`${label}挂上去了`);
   scheduleSave(350);
   return true;
 }
 
 function handleSceneClick(clientX, clientY) {
+  if (state.selectedPhoto || state.placing) {
+    if (sceneState.mixTarget > .5) {
+      sceneState.mixTarget = 0;
+      showToast('树已聚拢，再轻点树枝挂上装饰');
+      return;
+    }
+    const hit = pickTree(clientX, clientY);
+    if (hit) placeOrnament(hit.u, hit.v, 'pointer');
+    else showToast('把光标移到树面上，再点一下');
+    return;
+  }
   const blessing = pickWish(clientX, clientY);
   if (blessing) {
     showToast(`「${blessing.text.length > 55 ? blessing.text.slice(0, 55) + '…' : blessing.text}」 — ${blessing.authorName}`, 4200);
@@ -2865,11 +3339,6 @@ function handleSceneClick(clientX, clientY) {
   if (pickTopper(clientX, clientY)) {
     igniteStar();
     return;
-  }
-  if (state.selectedPhoto) {
-    const hit = pickTree(clientX, clientY);
-    if (hit) placeOrnament(hit.u, hit.v, 'pointer');
-    else showToast('把光标移到树面上，再点一下');
   }
 }
 
@@ -2905,7 +3374,7 @@ function bindPointerControls() {
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
     sceneState.orbit.userZoomed = true;
-    sceneState.orbit.userRadius = clamp(sceneState.orbit.userRadius + event.deltaY * 0.012, 9.2, 22);
+    sceneState.orbit.userRadius = clamp(sceneState.orbit.userRadius + event.deltaY * 0.012, 9.2, 28);
   }, { passive: false });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 }
@@ -2933,6 +3402,19 @@ function updateCamera(dt) {
     group.rotation.y += dt * (reduceMotion ? 0.025 : 0.14);
     sceneState.scale = damp(sceneState.scale, sceneState.scaleTarget, 4.8, dt);
     group.scale.setScalar(sceneState.scale);
+    // Sparse particles do not occlude the back of the tree. Taper ornaments
+    // at the silhouette so opposite branches don't overlap on screen.
+    if (sceneState.baubleGroup) {
+      const view = group.rotation.y + theta;
+      for (const ornament of sceneState.baubleGroup.children) {
+        const facing = Math.sin(ornament.userData.azimuth - view);
+        ornament.visible = facing > -.13;
+        if (ornament.visible) {
+          const edge = THREE.MathUtils.smoothstep(facing, -.13, .42);
+          ornament.scale.setScalar(ornament.userData.size * (.18 + .82*edge));
+        }
+      }
+    }
   }
 }
 
@@ -2984,7 +3466,9 @@ function updateStar(dt) {
     sceneState.starBeam.material.opacity = 0.02 + power * 0.16;
     sceneState.starBeam.scale.setScalar(0.85 + power * 0.3);
   }
-  sceneState.starGroup.rotation.y = sceneState.time * 0.12;
+  // Keep the star legible when the tree spins or the camera orbits.
+  sceneState.starGroup.rotation.y = sceneState.orbit.theta + sceneState.orbit.handYaw
+    - sceneState.treeGroup.rotation.y + Math.sin(sceneState.time * .65) * .24;
   sceneState.starGroup.position.y = BASE_Y + TREE_H + 0.62 + Math.sin(sceneState.time * 0.9) * 0.035;
 }
 
@@ -3108,9 +3592,9 @@ function resizeScene() {
   const height = innerHeight;
   sceneState.renderer.setSize(width, height, false);
   sceneState.camera.aspect = width / Math.max(height, 1);
-  sceneState.camera.updateProjectionMatrix();
+  frameStudio();
   if (!sceneState.orbit.userZoomed) {
-    sceneState.orbit.userRadius = width <= 900 ? 17.8 : 14.6;
+    sceneState.orbit.userRadius = width <= 900 ? 25.5 : 18.8;
   }
   const dpr = sceneState.renderer.getPixelRatio();
   if (sceneState.particleUniforms) sceneState.particleUniforms.uPixelRatio.value = dpr;
@@ -3506,7 +3990,7 @@ function setHandVisible(visible) {
 function detectHand(now) {
   const camera = state.camera;
   if (!camera.ready || !camera.landmarker || !state.camera.stream) return;
-  if (now - camera.lastDetect < 34) return;
+  if (now - camera.lastDetect < 32) return;
   camera.lastDetect = now;
   const video = $('#cam');
   if (!video || video.readyState < 2) return;
@@ -3515,7 +3999,7 @@ function detectHand(now) {
   try {
     const result = camera.landmarker.detectForVideo(video, now);
     if (!result || !result.landmarks || !result.landmarks.length) {
-      handleNoHand();
+      handleNoHand(now);
       return;
     }
     processHandLandmarks(result.landmarks[0], result.handednesses?.[0]?.[0]?.displayName || '', now);
@@ -3526,21 +4010,26 @@ function detectHand(now) {
   }
 }
 
-function handleNoHand() {
+function handleNoHand(now, force = false) {
+  const gap = now - (state.hand.lastSeen ?? -Infinity);
+  if (!force && (gap < 160 || state.hand.lastSeen === null)) return;
+  state.hand.starStarted = null;
+  state.hand.starNear = false;
+  state.hand.releaseFrames = 0;
+  state.hand.waveHistory = [];
   setHandVisible(false);
   state.hand.gesture = 'none';
   state.hand.candidate = 'none';
   state.hand.candidateCount = 0;
   state.hand.starHold = 0;
-  state.hand.pinching = false;
   state.hand.motion = { x: '', y: '', xAt: 0, yAt: 0 };
   state.hand.velocity = { x: 0, y: 0 };
   state.hand.lastPalm = null;
-  state.hand.roll = 0;
-  state.hand.rollBase = 0;
-  state.hand.rollSamples = [];
-  state.hand.rollReady = false;
-  if (performance.now() - (state.hand.lastSeen || 0) > 1200) {
+  if (force || gap > 750) {
+    state.hand.lastSeen = null;
+    state.hand.pinching = false;
+    state.hand.rawGesture = 'none';
+    resetRoll();
     state.hand.prevGesture = 'none';
     state.hand.smooth = [];
     state.hand.waveHistory = [];
@@ -3550,7 +4039,17 @@ function handleNoHand() {
   if (ctx) ctx.clearRect(0, 0, innerWidth, innerHeight);
 }
 
+function resetRoll() {
+  Object.assign(state.hand, { roll:0, rollBase:0, rollSamples:[], rollReady:false });
+  sceneState.handYawTarget = 0;
+}
+
 function processHandLandmarks(landmarks, handedness, now) {
+  const elapsed = now - (state.hand.lastSeen ?? now);
+  if (elapsed > 750) handleNoHand(now);
+  const acquired = !state.hand.visible;
+  const dt = clamp(elapsed, 16, 100);
+  const smoothing = acquired ? 1 : 1 - Math.exp(-dt / 56);
   setHandVisible(true);
   state.hand.handedness = handedness || '';
   state.hand.lastSeen = now;
@@ -3558,9 +4057,9 @@ function processHandLandmarks(landmarks, handedness, now) {
     state.hand.smooth = landmarks.map((point) => ({ ...point }));
   } else {
     state.hand.smooth = landmarks.map((point, index) => ({
-      x: lerp(state.hand.smooth[index].x, point.x, 0.46),
-      y: lerp(state.hand.smooth[index].y, point.y, 0.46),
-      z: lerp(state.hand.smooth[index].z, point.z, 0.46),
+      x: lerp(state.hand.smooth[index].x, point.x, smoothing),
+      y: lerp(state.hand.smooth[index].y, point.y, smoothing),
+      z: lerp(state.hand.smooth[index].z, point.z, smoothing),
     }));
   }
   const metrics = analyzeHand(state.hand.smooth);
@@ -3578,18 +4077,20 @@ function processHandLandmarks(landmarks, handedness, now) {
   const tip = handScreenPoint(metrics.indexTip);
   state.hand.target.x = tip.x;
   state.hand.target.y = tip.y;
-  state.hand.cursor.x = lerp(state.hand.cursor.x, tip.x, 0.4);
-  state.hand.cursor.y = lerp(state.hand.cursor.y, tip.y, 0.4);
+  const follow = acquired ? 1 : 1 - Math.exp(-dt / 62);
+  state.hand.cursor.x = lerp(state.hand.cursor.x, tip.x, follow);
+  state.hand.cursor.y = lerp(state.hand.cursor.y, tip.y, follow);
   updateGestureCursor();
   updateGestureReadout(state.hand.gesture);
-  if (now - state.hand.lastUiCheck > 80) {
+  if (acquired || now - state.hand.lastUiCheck > 80) {
     state.hand.lastUiCheck = now;
     updateGestureHover();
   }
 
   // Motion is composable: fist/open/point can all steer while their pose does
-  // its own job. Only pinch freezes navigation so the cursor stays clickable.
-  if (raw !== 'pinch' && now >= state.hand.navigationHoldUntil) {
+  // its own job. Pause navigation during pinches and UI interaction.
+  const modal = isAnyDialogOpen();
+  if (raw !== 'pinch' && !modal && !state.hand.hoverEl && now >= state.hand.navigationHoldUntil) {
     const palmY = metrics.palm.y;
     const dy = 0.5 - palmY;
     const deadRoll = 0.045;
@@ -3608,50 +4109,58 @@ function processHandLandmarks(landmarks, handedness, now) {
 
   const previous = state.hand.prevGesture || 'none';
   const gesture = state.hand.gesture;
-  if (gesture === 'fist' && previous !== 'fist') {
+  if (!modal && gesture === 'fist' && previous !== 'fist') {
     sceneState.mixTarget = 0;
     showToast('握拳 · 粒子正在聚成圣诞树');
     playChime(440);
   }
-  if (gesture === 'open' && previous !== 'open' && previous !== 'peace') {
+  if (!modal && gesture === 'open' && previous !== 'open' && previous !== 'peace') {
     sceneState.mixTarget = 1;
-    showToast('张开五指 · 粒子散开，像一场绿色的雪');
+    showToast('张开五指 · 星光散开');
   }
-  if (raw !== 'pinch') trackWave(metrics, now);
+  if (!modal && !state.hand.hoverEl && raw !== 'pinch') trackWave(metrics, now);
   else state.hand.waveHistory = [];
-  if (gesture === 'thumbs' && previous !== 'thumbs') {
+  if (!modal && gesture === 'thumbs' && previous !== 'thumbs') {
     triggerFireworks();
   }
 
   // Pointing at the star.
-  const starNear = sceneState.starScreen.visible &&
-    Math.hypot(state.hand.cursor.x - sceneState.starScreen.x, state.hand.cursor.y - sceneState.starScreen.y) < 140;
+  const starNear = !modal && !state.hand.hoverEl && sceneState.starScreen.visible &&
+    Math.hypot(state.hand.cursor.x - sceneState.starScreen.x, state.hand.cursor.y - sceneState.starScreen.y)
+      < clamp(innerWidth * .105, 58, 140);
   state.hand.starNear = starNear;
-  if (gesture === 'point' && starNear && state.hand.visible) {
-    state.hand.starHold += 1 / 30;
-    if (state.hand.starHold > 0.30) {
-      state.hand.starHold = -2.2;
-      state.starAimUntil = now + 1200;
-      igniteStar();
-    }
-  } else if (gesture !== 'point') {
-    state.hand.starHold = 0;
-  } else {
-    state.hand.starHold = Math.max(0, state.hand.starHold - 0.02);
+  if (starDwell(state.hand, gesture === 'point' && starNear, now)) {
+    state.starAimUntil = now + 1200;
+    igniteStar();
   }
-
-  // Pinch uses its own latch, independent of the label. Without this, a single
-  // frame read as "fist" between two pinch frames would release and re-click.
-  if (raw === 'pinch' && !state.hand.pinching && state.hand.candidateCount >= 2) {
-    state.hand.pinching = true;
-    handlePinchStart();
-  }
-  if (raw === 'fist') state.hand.pinching = false;
-  if (raw !== 'pinch' && state.hand.pinching &&
-      (metrics.pinchRatio > profile.pinchRelease || metrics.curled.every(Boolean))) {
-    state.hand.pinching = false;
-  }
+  if (pinchEdge(state.hand, raw, metrics.pinchRatio, profile)) handlePinchStart();
   state.hand.prevGesture = gesture;
+}
+
+function starDwell(hand, aiming, now) {
+  if (!aiming) {
+    hand.starStarted = null;
+    hand.starHold = 0;
+    return false;
+  }
+  if (hand.starHold < 0) return false;
+  hand.starStarted ??= now;
+  hand.starHold = (now - hand.starStarted) / 1000;
+  if (hand.starHold < .30) return false;
+  hand.starHold = -1;
+  return true;
+}
+
+function pinchEdge(hand, raw, ratio, profile) {
+  if (hand.pinching) {
+    hand.releaseFrames = ratio > profile.pinchRelease || raw === 'fist' ? hand.releaseFrames + 1 : 0;
+    if (hand.releaseFrames >= Math.max(2, profile.stability - 1)) hand.pinching = false;
+    return false;
+  }
+  if (raw !== 'pinch' || hand.candidateCount < profile.stability) return false;
+  hand.pinching = true;
+  hand.releaseFrames = 0;
+  return true;
 }
 
 function trackWave(metrics, now) {
@@ -3662,9 +4171,10 @@ function trackWave(metrics, now) {
   const history = state.hand.waveHistory;
   history.push({ x: wristX, t: now });
   while (history.length && now - history[0].t > 720) history.shift();
-  if (history.length < 9 || now - state.hand.lastWave < 4200) return;
+  if (history.length < 6 || now - state.hand.lastWave < 4200) return;
   let turns = 0;
   let lastDirection = 0;
+  let extreme = history[0].x;
   let min = 1;
   let max = 0;
   let peakSpeed = 0;
@@ -3672,9 +4182,16 @@ function trackWave(metrics, now) {
     const dt = Math.max(0.001, (history[i].t - history[i - 1].t) / 1000);
     const dx = history[i].x - history[i - 1].x;
     peakSpeed = Math.max(peakSpeed, Math.abs(dx) / dt);
-    const direction = Math.abs(dx) < 0.0015 ? 0 : Math.sign(dx);
-    if (direction && lastDirection && direction !== lastDirection) turns += 1;
-    if (direction) lastDirection = direction;
+    // A reversal needs a real return stroke, not a couple of noisy pixels.
+    const x = history[i].x;
+    const excursion = x - extreme;
+    if (Math.abs(excursion) >= .085 && Math.sign(excursion) !== lastDirection) {
+      if (lastDirection) turns++;
+      lastDirection = Math.sign(excursion);
+      extreme = x;
+    } else if (lastDirection && Math.sign(excursion) === lastDirection) {
+      extreme = x;
+    }
     min = Math.min(min, history[i].x);
     max = Math.max(max, history[i].x);
   }
@@ -3696,7 +4213,6 @@ function renderGestureSensitivity() {
 function setGestureSensitivity(value) {
   if (!GESTURE_PROFILES[value]) return;
   state.hand.sensitivity = value;
-  state.hand.pinching = false;
   state.hand.candidate = 'none';
   state.hand.candidateCount = 0;
   try { localStorage.setItem('noel:gesture-sensitivity', value); } catch {}
@@ -3713,8 +4229,11 @@ function updateMotion(metrics, now) {
   if (!state.hand.rollReady) {
     state.hand.rollSamples.push(roll);
     if (state.hand.rollSamples.length >= 5) {
-      state.hand.rollBase = state.hand.rollSamples.reduce((sum, value) => sum + value, 0) /
-        state.hand.rollSamples.length;
+      const samples = state.hand.rollSamples;
+      state.hand.rollBase = Math.atan2(
+        samples.reduce((sum,v) => sum + Math.sin(v),0),
+        samples.reduce((sum,v) => sum + Math.cos(v),0)
+      );
       state.hand.rollReady = true;
       state.hand.rollSamples = [];
     }
@@ -3812,6 +4331,7 @@ function setHoverElement(element) {
 }
 
 function handlePinchStart() {
+  updateGestureHover();
   const x = state.hand.cursor.x;
   const y = state.hand.cursor.y;
   const ripple = document.createElement('div');
@@ -3822,10 +4342,23 @@ function handlePinchStart() {
   setTimeout(() => ripple.remove(), 660);
 
   if (state.hand.hoverEl) {
-    state.hand.hoverEl.click();
+    const target = state.hand.hoverEl;
+    if (target.matches('input[type=range]')) {
+      const rect = target.getBoundingClientRect();
+      const min = Number(target.min || 0), max = Number(target.max || 100);
+      target.value = min + clamp((x-rect.left) / rect.width,0,1) * (max-min);
+      target.dispatchEvent(new Event('input', {bubbles:true}));
+      target.dispatchEvent(new Event('change', {bubbles:true}));
+      return;
+    }
+    target.click();
     return;
   }
-  if (isAnyDialogOpen()) return;
+  if (isAnyDialogOpen() || document.elementFromPoint(x,y) !== $('#scene')) return;
+  if (sceneState.mixTarget > .5) {
+    showToast('先握拳让树聚拢，再捏合挂饰');
+    return;
+  }
   const hit = pickTree(x, y);
   if (!hit) {
     showToast('把手移到树面上再捏合，就能挂上挂饰');
@@ -4071,10 +4604,7 @@ function disableCamera() {
   camera.error = '';
   try { camera.landmarker?.close?.(); } catch {}
   camera.landmarker = null;
-  state.hand.visible = false;
-  state.hand.gesture = 'none';
-  state.hand.prevGesture = 'none';
-  setHandVisible(false);
+  handleNoHand(performance.now(), true);
   const ctx = $('#handCanvas')?.getContext('2d');
   if (ctx) ctx.clearRect(0, 0, innerWidth, innerHeight);
   updateCameraUI();
@@ -4203,7 +4733,7 @@ async function deletePhoto(photo) {
     state.photos = state.photos.filter((item) => item.id !== photo.id);
     state.storage.used = Math.max(0, Number(state.storage.used || 0) - Number(photo.size || 0));
     if (state.selectedPhoto === photo.url) state.selectedPhoto = null;
-    if (result.tree) {
+    if (result.tree && !state.saveDirty) {
       state.tree = { ...state.tree, ...result.tree, ornaments: result.tree.ornaments || [] };
       refreshTreeVisuals({ ornaments: true, star: false });
     }
@@ -4327,7 +4857,9 @@ function setAudioSource(url) {
 // ---------------------------------------------------------------------------
 function normalizeTree(raw) {
   const tree = { ...DEFAULT_TREE, ...(raw || {}) };
-  tree.ornaments = Array.isArray(raw?.ornaments) ? raw.ornaments : [];
+  tree.ornamentLayers = { ...(raw?.ornamentLayers ?? (tree.ornamentCount ? { [tree.ornamentStyle]: tree.ornamentCount } : {})) };
+  tree.ornaments = (Array.isArray(raw?.ornaments) ? raw.ornaments : []).map(item =>
+    item.type === 'bauble' && !item.style ? { ...item, style: tree.ornamentStyle } : item);
   tree.glow = clamp(Number(tree.glow) || DEFAULT_TREE.glow, 0.15, 1);
   tree.snow = clamp(Number(tree.snow) || 0, 0, 1);
   return tree;
@@ -4357,6 +4889,11 @@ function applyProfile(profile, meData) {
   state.isOwner = Boolean(profile?.user && state.me &&
     profile.user.username.toLowerCase() === state.me.username.toLowerCase());
   state.tree = normalizeTree(profile?.tree);
+  state.brushColor = state.tree.ballColor;
+  state.brushStyle = state.tree.ornamentStyle;
+  setPlacing(false);
+  updateSaveState('更改会自动保存');
+  paintLandscape();
   state.photos = state.isOwner ? (meData?.photos || []) : [];
   state.storage = meData?.storage || { used: 0, limit: 120 * 1024 * 1024 };
   state.music = profile?.music || null;
@@ -4450,6 +4987,7 @@ function renderIdentity() {
   const welcome = $('#welcomeCard');
   const owner = $('#ownerCard');
   if (!profile?.user) {
+    $('#btnOpenAuth').textContent = '登录 / 注册';
     welcome?.classList.remove('is-hidden');
     owner?.classList.add('is-hidden');
     return;
@@ -4593,6 +5131,254 @@ function updateMusicPlayIcon() {
   button.innerHTML = audio && !audio.paused ? svgIcon('pause') : svgIcon('play');
 }
 
+function frameStudio() {
+  const camera = sceneState.camera;
+  if (!camera) return;
+  const compact = innerWidth <= 900 && document.body.classList.contains('studio-open');
+  camera.zoom = compact ? .61 : 1;
+  if (compact) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .205, innerWidth, innerHeight);
+  else camera.clearViewOffset();
+}
+
+let inkIndex = 0;
+const hsv = { h: 0, s: 0, v: 0 };
+
+function currentInks() {
+  const theme = THEMES[state.tree.theme] || THEMES.emerald;
+  return state.tree.particleColors || [theme.css, '#' + theme.rim.toString(16).padStart(6, '0')];
+}
+
+function tintParticles() {
+  const uniforms = sceneState.particleUniforms;
+  if (!uniforms) return;
+  const [top, bottom] = currentInks();
+  uniforms.uCrown.value.set(top);
+  uniforms.uRoots.value.set(bottom);
+  if (sceneState.coneGlow) sceneState.coneGlow.material.color.set(bottom);
+}
+
+function showInks(readHex = true) {
+  const colors = currentInks(), hex = colors[inkIndex];
+  if (readHex) {
+    const [r,g,b] = hex.slice(1).match(/../g).map(pair => parseInt(pair,16)/255);
+    const v = Math.max(r,g,b), delta = v - Math.min(r,g,b);
+    if (delta) hsv.h = (360 + 60 * (v === r ? (g-b)/delta : v === g ? 2+(b-r)/delta : 4+(r-g)/delta)) % 360;
+    hsv.v = v;
+    hsv.s = v ? delta/v : 0;
+  }
+  $$('#inkStops button').forEach((button,i) => {
+    button.setAttribute('aria-pressed', String(i === inkIndex));
+    button.querySelector('i').style.background = colors[i];
+  });
+  $('#inkPlane').style.setProperty('--hue', `hsl(${hsv.h} 100% 50%)`);
+  $('#inkPlane i').style.left = hsv.s*100+'%';
+  $('#inkPlane i').style.top = (1-hsv.v)*100+'%';
+  $('#inkHue').value = hsv.h;
+  $('#inkNative').value = hex;
+  $('#inkHex').value = hex;
+}
+
+function setInks(colors, readHex = true) {
+  if (!state.isOwner) return;
+  state.tree.particleColors = colors;
+  tintParticles();
+  showInks(readHex);
+  scheduleSave(800);
+}
+
+function editInk(hex) {
+  const colors = [...currentInks()];
+  if (!hex) {
+    const { h,s,v } = hsv;
+    hex = '#' + [5,3,1].map(n => {
+      const k = (n + h/60) % 6;
+      return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0');
+    }).join('');
+    colors[inkIndex] = hex;
+    setInks(colors, false);
+  } else {
+    colors[inkIndex] = hex;
+    setInks(colors);
+  }
+}
+
+function setPlacing(on) {
+  state.placing = on;
+  document.body.classList.toggle('placing',on);
+  if (state.isOwner) renderLayers();
+}
+
+function showBallColor() {
+  const color = state.placing ? state.brushColor : state.tree.ballColor;
+  $('#ballColor').value = color;
+  for (const button of $$('#ballSwatches button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.color === color.toLowerCase()));
+  }
+}
+
+function renderLayers() {
+  const { ornamentLayers: layers, ornamentCount: total } = state.tree;
+  const manual = state.placing;
+  $('#placeMode').setAttribute('aria-pressed', String(manual));
+  $('#autoMode').setAttribute('aria-pressed', String(!manual));
+  $('#finishPlacing').classList.toggle('is-hidden', !manual);
+  $('#layerControls').classList.toggle('is-hidden', manual);
+  $('#layerSummary').textContent = manual ? '手动 · ' + ORNAMENT_STYLES[state.brushStyle].label
+    : Object.keys(layers).length + ' 种 · ' + total + ' / 90 件';
+  $('#ornamentTip').textContent = manual
+    ? '选一种，再点树枝。可连续换款、换色，已挂好的会保留。'
+    : '可多选。点亮叠加，再点移除。下方可分别调整数量。';
+  $('#ballTools').classList.toggle('is-hidden',manual ? state.brushStyle !== 'ball' : !layers.ball);
+  showBallColor();
+  $('#ornamentCount').value = $('#ornamentTotal').value = total;
+  for (const button of $$('#ornamentGrid button')) {
+    const key = button.dataset.ornament;
+    const selected = manual ? state.brushStyle === key : Boolean(layers[key]);
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  }
+  $('#layerRows').innerHTML = Object.entries(layers).map(([key, count]) => {
+    const label = ORNAMENT_STYLES[key].label;
+    return `<div class="layer-row" data-layer="${key}">
+      <span>${label}</span>
+      <button type="button" data-step="-1" aria-label="减少${label}" ${count===1?'disabled':''}>−</button>
+      <output>${count}</output>
+      <button type="button" data-step="1" aria-label="增加${label}" ${total>=90?'disabled':''}>+</button>
+      <button type="button" data-step="0" aria-label="移除${label}">×</button>
+    </div>`;
+  }).join('');
+}
+
+let layerFrame;
+function applyLayers(layers, preferred) {
+  const tree = state.tree;
+  tree.ornamentLayers = layers;
+  tree.ornamentCount = Object.values(layers).reduce((a,b) => a+b,0);
+  if (layers[preferred]) tree.ornamentStyle = preferred;
+  else if (!layers[tree.ornamentStyle]) tree.ornamentStyle = Object.keys(layers)[0] || tree.ornamentStyle;
+  renderLayers();
+  cancelAnimationFrame(layerFrame);
+  layerFrame = requestAnimationFrame(buildOrnaments);
+  scheduleSave(500);
+}
+
+function chooseOrnament(key) {
+  state.brushStyle = key;
+  if (state.placing) {
+    renderLayers();
+    return;
+  }
+  const layers = { ...state.tree.ornamentLayers };
+  if (layers[key]) delete layers[key];
+  else {
+    const free = 90 - state.tree.ornamentCount;
+    if (!free) return showToast('自动挂饰已满 90 件，先调低总数即可叠加');
+    layers[key] = Math.min(free, state.tree.ornamentCount ? 12 : 24);
+  }
+  applyLayers(layers, key);
+  state.brushStyle = state.tree.ornamentStyle;
+}
+
+function bindOrnaments() {
+  const colors = ['#df2445','#ffbf40','#fff4db','#10bb88','#48b9ff','#9954ec','#fa85bd'];
+  $('#ballSwatches').innerHTML = colors.map(color =>
+    `<button type="button" data-color="${color}" style="--ball:${color}" aria-label="小球 ${color}"></button>`).join('');
+  function tintBalls(color) {
+    if (!state.isOwner) return;
+    state.brushColor = color;
+    if (state.placing) return showBallColor();
+    state.tree.ballColor = color;
+    for (const ball of sceneState.baubleGroup.children) {
+      if (ball.userData.style !== 'ball') continue;
+      ball.traverse(obj => {
+        if (obj.name === 'plain-ball') {
+          obj.material.color.set(color);
+          obj.material.emissive.set(color);
+        } else if (obj.name === 'ball-halo') obj.material.color.set(color);
+      });
+    }
+    showBallColor();
+    scheduleSave();
+  }
+  $('#ballSwatches').onclick = e => { if (e.target.dataset.color) tintBalls(e.target.dataset.color); };
+  $('#ballColor').oninput = e => tintBalls(e.target.value);
+  $('#layerRows').onclick = e => {
+    const button = e.target.closest('[data-step]');
+    if (!button || !state.isOwner) return;
+    const key = button.closest('[data-layer]').dataset.layer;
+    const layers = {...state.tree.ornamentLayers};
+    const step = Number(button.dataset.step);
+    if (!step) delete layers[key];
+    else layers[key] += step;
+    applyLayers(layers);
+    if (step) $('#layerRows').querySelector(`[data-layer="${key}"] [data-step="${step}"]`)?.focus({preventScroll:true});
+  };
+  let dragStart;
+  $('#ornamentCount').onpointerdown = () => { dragStart = {...state.tree.ornamentLayers}; };
+  $('#ornamentCount').onchange = $('#ornamentCount').onpointercancel = () => { dragStart = null; };
+  $('#ornamentCount').oninput = e => {
+    if (!state.isOwner) return;
+    const total = Number(e.target.value);
+    const entries = Object.entries(dragStart || state.tree.ornamentLayers);
+    if (!entries.length) entries.push([state.tree.ornamentStyle,1]);
+    // Allocate one per selected style first, then distribute by relative weight.
+    const next = {};
+    for (let i=0; i<total; i++) {
+      const [key] = entries.reduce((best, item) => {
+        const score = ([name, weight]) => next[name] ? weight / (next[name]+.5) : Infinity;
+        return score(item) > score(best) ? item : best;
+      });
+      next[key] = (next[key] || 0) + 1;
+    }
+    applyLayers(next);
+  };
+  $('#autoMode').onclick = $('#finishPlacing').onclick = () => setPlacing(false);
+  $('#placeMode').onclick = () => {
+    if (!state.isOwner) return;
+    setPlacing(true);
+    state.selectedPhoto = null;
+    renderPhotos();
+  };
+  $('#undoOrnament').onclick = () => {
+    if (!state.isOwner || !state.tree.ornaments.length) return;
+    state.tree.ornaments.pop();
+    buildOrnaments();
+    scheduleSave();
+    showToast('已撤回上一个手动挂饰');
+  };
+}
+
+function bindInks() {
+  const plane = $('#inkPlane');
+  const pick = e => {
+    const rect = plane.getBoundingClientRect();
+    hsv.s = clamp((e.clientX-rect.left)/rect.width,0,1);
+    hsv.v = 1-clamp((e.clientY-rect.top)/rect.height,0,1);
+    editInk();
+  };
+  plane.addEventListener('pointerdown', e => {
+    plane.setPointerCapture(e.pointerId);
+    pick(e);
+  });
+  plane.addEventListener('pointermove', e => {
+    if (plane.hasPointerCapture(e.pointerId)) pick(e);
+  });
+  $('#inkHue').oninput = e => { hsv.h = Number(e.target.value); editInk(); };
+  $('#inkNative').oninput = e => editInk(e.target.value);
+  $('#inkHex').oninput = e => {
+    const hex = e.target.value.replace(/^#/, '');
+    if (/^[0-9a-f]{6}$/i.test(hex)) editInk('#'+hex);
+  };
+  $('#inkHex').onblur = () => showInks();
+  $('#inkStops').onclick = e => {
+    const btn = e.target.closest('[data-stop]');
+    if (btn) { inkIndex = Number(btn.dataset.stop); showInks(); }
+  };
+  $('#flatInk').onclick = () => setInks(Array(2).fill(currentInks()[inkIndex]));
+  $('#flipInk').onclick = () => setInks([...currentInks()].reverse());
+  $('#resetInk').onclick = () => setInks(null);
+}
+
 function renderStudio() {
   const ownerPanel = $('#studioOwner');
   const visitorPanel = $('#studioVisitor');
@@ -4606,8 +5392,14 @@ function renderStudio() {
       ? (state.isOwner ? '你自己的树' : `${state.profile.user.displayName} 的树`)
       : '尚未登录';
   }
-  if (!isOwner) return;
-
+  if (!isOwner) {
+    $('#studioStatus').textContent = '登录后可布置自己的树';
+    return;
+  }
+  showInks();
+  $('#backgroundGrid').innerHTML = Object.entries(landscapes).map(([key, [name,, color]]) =>
+    `<button type="button" class="seg-btn ${state.tree.background === key ? 'active' : ''}" data-scene="${key}"><span class="ink-dot" style="background:${color}"></span>${name}</button>`
+  ).join('');
   const themeGrid = $('#themeGrid');
   if (themeGrid) {
     themeGrid.innerHTML = Object.entries(THEMES).map(([key, theme]) => `
@@ -4620,10 +5412,15 @@ function renderStudio() {
   const ornamentGrid = $('#ornamentGrid');
   if (ornamentGrid) {
     ornamentGrid.innerHTML = Object.entries(ORNAMENT_STYLES).map(([key, item]) => `
-      <button class="seg-btn ${state.tree.ornamentStyle === key ? 'active' : ''}" data-ornament="${key}" type="button">
-        <span class="sg">${item.glyph}</span>${escapeHtml(item.label)}
+      <button class="seg-btn" data-ornament="${key}" type="button">
+        <canvas width="96" height="96" aria-hidden="true"></canvas>${escapeHtml(item.label)}
       </button>
     `).join('');
+    for (const button of ornamentGrid.querySelectorAll('button')) {
+      const art = pendantArt(button.dataset.ornament).map.image;
+      button.querySelector('canvas').getContext('2d').drawImage(art,0,0,96,96);
+    }
+    renderLayers();
   }
   const topperGrid = $('#topperGrid');
   if (topperGrid) {
@@ -4658,7 +5455,8 @@ function updateShareHint(pathOverride = null) {
   const override = typeof pathOverride === 'string' ? pathOverride : '';
   let path = override || '/';
   if (!override) {
-    if (state.profile?.sharePath) path = state.profile.sharePath;
+    if (!state.profile?.user && state.routeUser) path = location.pathname;
+    else if (state.profile?.sharePath) path = state.profile.sharePath;
     else if (state.profile?.user) path = `/u/${state.profile.user.username}`;
   }
   const url = new URL(path, location.origin).href;
@@ -4672,6 +5470,8 @@ function updateShareHint(pathOverride = null) {
 // save tree
 // ---------------------------------------------------------------------------
 function updateSaveState(text) {
+  const header = $('#studioStatus');
+  if (header && state.isOwner) header.textContent = text;
   const node = $('#saveStateText');
   if (node) node.textContent = text;
 }
@@ -4679,7 +5479,7 @@ function updateSaveState(text) {
 function scheduleSave(delay = 650) {
   if (!state.isOwner) return;
   state.saveDirty = true;
-  updateSaveState('有未保存的更改 · 正在等你');
+  updateSaveState('等待自动保存…');
   clearTimeout(state.saveTimer);
   state.saveTimer = setTimeout(() => saveTree(), delay);
 }
@@ -4696,18 +5496,25 @@ async function saveTree() {
   clearTimeout(state.saveTimer);
   state.saving = true;
   state.saveDirty = false;
+  const savingProfile = state.profile;
   updateSaveState('正在把装饰挂稳…');
   try {
-    const result = await api('/api/tree', { method: 'PUT', body: { tree: state.tree } });
-    if (result.tree) {
-      state.tree = normalizeTree(result.tree);
-      renderStudio();
-      refreshTreeVisuals({ ornaments: true, star: false });
+    const result = await api('/api/tree', { method: 'PUT', keepalive: true, body: { tree: state.tree } });
+    if (state.profile !== savingProfile || state.saveDirty) return false;
+    if (!result.tree?.ornamentLayers) {
+      updateSaveState('当前服务版本过旧，请使用新版预览地址');
+      return false;
     }
+    if (state.tree.particleColors && !result.tree?.particleColors) {
+      updateSaveState('当前服务不支持保存粒子配色，请更新服务');
+      return false;
+    }
+    if (result.tree) state.tree = normalizeTree(result.tree);
     updateSaveState('已保存 · 这棵树会等朋友来');
-    showToast('装饰已保存');
+
     return true;
   } catch (error) {
+    if (state.profile !== savingProfile) return false;
     state.saveDirty = true;
     updateSaveState('保存失败，再试一次');
     if (error.status === 401) openAuth('login');
@@ -4722,17 +5529,55 @@ async function saveTree() {
 // ---------------------------------------------------------------------------
 // route loading
 // ---------------------------------------------------------------------------
+let releaseTimer;
+function scheduleRelease(seconds) {
+  clearTimeout(releaseTimer);
+  if (!seconds) return;
+  releaseTimer = setTimeout(async () => {
+    try {
+      if (seconds > 86400 * 20) {
+        scheduleRelease((await api('/api/me')).secondsToChristmas || 1);
+        return;
+      }
+      if ($('#plazaDialog').classList.contains('open')) openPlaza();
+      const profile = state.profile;
+      if (!profile?.user) return;
+      const fresh = await api(`/api/users/${encodeURIComponent(profile.user.username)}`);
+      if (profile !== state.profile) return;
+      if (fresh.canSeal) return scheduleRelease(2);
+      profile.canSeal = false;
+      profile.stats = fresh.stats;
+      state.blessings = profile.blessings = fresh.blessings;
+      // Keep any draft and never silently turn a sealed draft into a public post.
+      const box = $('#sealWish');
+      if (box?.checked) showToast('圣诞已到，取消封存后可直接发布');
+      else box?.closest('label')?.remove();
+      renderIdentity();
+      renderWishList();
+      buildWishes();
+    } catch {
+      scheduleRelease(30);
+    }
+  }, Math.min(seconds, 86400 * 20) * 1000);
+}
+
 let routeSeq = 0;
 let loaderHidden = false;
 
-async function loadRoute() {
+async function loadRoute(entry = false) {
   const seq = ++routeSeq;
   const route = parseRoute();
   state.routeUser = route;
   try {
     const meData = await api('/api/me');
     if (seq !== routeSeq) return;
+    scheduleRelease(meData.secondsToChristmas);
     let profile = null;
+    if (entry && route) {
+      applyProfile(guestProfile(DEFAULT_TREE), meData);
+      if (meData.user) $('#btnOpenAuth').textContent = '继续访问';
+      return;
+    }
     if (route) {
       try {
         profile = await api(`/api/users/${encodeURIComponent(route)}`);
@@ -4950,6 +5795,7 @@ function renderBlessCompose() {
   mount.innerHTML = `
     <form class="bless-compose" id="blessForm">
       <textarea class="textarea" id="blessText" maxlength="200" placeholder="写一句给 ${escapeHtml(state.profile?.user?.displayName || '这棵树')} 的话…"></textarea>
+      ${state.profile.canSeal ? '<label class="seal-choice"><input type="checkbox" id="sealWish"> 封存至 2026 年 12 月 25 日 00:00（北京时间）<br>届时在祝福墙和星愿广场公开</label>' : ''}
       <div class="compose-foot"><span class="char-count" id="blessCount">0 / 200</span><button class="btn primary sm" id="blessSubmit" type="submit">挂上祝福</button></div>
     </form>
   `;
@@ -5022,8 +5868,15 @@ async function submitBlessing(event) {
   try {
     const result = await api(`/api/users/${encodeURIComponent(state.profile.user.username)}/blessings`, {
       method: 'POST',
-      body: { text },
+      body: { text, sealUntilChristmas: Boolean($('#sealWish')?.checked) },
     });
+    if (result.sealed) {
+      textarea.value = '';
+      $('#blessCount').textContent = '0 / 200';
+      if ($('#sealWish')) $('#sealWish').checked = false;
+      showToast('祝福已封存 · 圣诞零点自动公开');
+      return;
+    }
     state.blessings.unshift({ ...result, canDelete: true });
     if (state.profile.stats) state.profile.stats.blessingCount = (state.profile.stats.blessingCount || 0) + 1;
     textarea.value = '';
@@ -5221,6 +6074,7 @@ function openStudio() {
   if (!studio) return;
   studio.classList.add('open');
   document.body.classList.add('studio-open');
+  frameStudio();
   closeMediaDock();
   closeGesturePanel();
 }
@@ -5228,6 +6082,8 @@ function openStudio() {
 function closeStudio() {
   $('#studio')?.classList.remove('open');
   document.body.classList.remove('studio-open');
+  setPlacing(false);
+  frameStudio();
 }
 
 function toggleStudio() {
@@ -5263,7 +6119,7 @@ function bindGlobalEvents() {
     if (state.isLoggedIn) openAccountDialog();
     else openAuth('login');
   });
-  $('#btnOpenAuth')?.addEventListener('click', () => openAuth('login'));
+
   $('#btnStartCamera')?.addEventListener('click', () => {
     if (state.camera.active) openGesturePanel();
     else enableCamera();
@@ -5298,6 +6154,10 @@ function bindGlobalEvents() {
   }));
   $('#mediaBody')?.addEventListener('click', handleMediaClick);
 
+  $('#recenterHand').onclick = () => {
+    resetRoll();
+    showToast('手腕自然放松，保持片刻即可校准');
+  };
   // Gesture dock
   $('#gestureBar')?.addEventListener('click', (event) => {
     if (event.target.closest('#gestureToggle')) return;
@@ -5319,6 +6179,16 @@ function bindGlobalEvents() {
   });
 
   // Studio controls
+  bindInks();
+  bindOrnaments();
+  $('#backgroundGrid').addEventListener('click', event => {
+    const button = event.target.closest('[data-scene]');
+    if (!state.isOwner || !button) return;
+    state.tree.background = button.dataset.scene;
+    paintLandscape();
+    renderStudio();
+    scheduleSave();
+  });
   $('#themeGrid')?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-theme]');
     if (!button || !state.isOwner) return;
@@ -5332,10 +6202,7 @@ function bindGlobalEvents() {
   $('#ornamentGrid')?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-ornament]');
     if (!button || !state.isOwner) return;
-    state.tree.ornamentStyle = button.dataset.ornament;
-    buildOrnaments();
-    renderStudio();
-    scheduleSave(500);
+    chooseOrnament(button.dataset.ornament);
   });
   $('#topperGrid')?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-topper]');
@@ -5401,7 +6268,7 @@ function bindGlobalEvents() {
   });
   $('#btnCopyShare')?.addEventListener('click', copyShareLink);
   $('#btnNativeShare')?.addEventListener('click', nativeShare);
-  $('#btnOpenAuth')?.addEventListener('click', () => openAuth('login'));
+  $('#btnOpenAuth')?.addEventListener('click', () => state.me ? loadRoute() : openAuth('login'));
 
   // Keyboard and viewport
   window.addEventListener('resize', () => {
@@ -5425,6 +6292,9 @@ function bindGlobalEvents() {
     else if ($('#gestureDock')?.classList.contains('open')) closeGesturePanel();
   });
   window.addEventListener('popstate', () => loadRoute());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.isOwner && state.saveDirty && !state.saving) saveTree();
+  });
   window.addEventListener('beforeunload', () => {
     for (const track of state.camera.stream?.getTracks?.() || []) track.stop();
   });
@@ -5532,16 +6402,10 @@ async function boot() {
     resizeHandCanvas();
     resizeSnowFx();
     setLoader(78, '读取你的星愿树');
-    await loadRoute();
+    await loadRoute(true);
     setLoader(100, '准备好了 · 把手举到摄像头前');
     await sleep(240);
     if (!loaderHidden) hideLoader();
-    // A quiet nudge for first-time visitors, without stealing focus.
-    setTimeout(() => {
-      if (!state.camera.active) {
-        showToast('点“开启手势”，浏览器才会向你要摄像头权限', 3800);
-      }
-    }, 2600);
   } catch (error) {
     console.error('[NOËL] boot failed', error);
     fatal(error?.message || '这个 3D 场景没有启动成功，请刷新重试。');
@@ -5559,6 +6423,7 @@ window.__NOEL__ = {
   api,
   analyzeHand,
   rawGestureFromMetrics,
+  pinchEdge, starDwell,
   loadThree,
   loadMediaPipe,
   loadRoute,

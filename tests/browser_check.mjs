@@ -346,6 +346,20 @@ try {
     };
   })()`);
 
+  const edges = await cdp.evaluate(`(() => {
+    const n = window.__NOEL__, hand = { candidateCount: 3, releaseFrames: 0 };
+    const profile = { stability:3, pinchRelease:.52 };
+    const clicks = ['pinch','fist','pinch','open','pinch','open','open','pinch'].filter(
+      raw => n.pinchEdge(hand,raw,raw === 'open' ? .7 : .1,profile)
+    ).length;
+    const holds = [0,120,295,300,420,3000].map(t => n.starDwell(hand,true,t));
+    n.starDwell(hand,false,3010);
+    return { clicks, holds, reset: hand.starHold === 0 };
+  })()`);
+  if (edges.clicks !== 2 || !edges.reset || edges.holds.join() !== 'false,false,false,true,false,false') {
+    throw Error('Gesture latch failed ' + JSON.stringify(edges));
+  }
+
   const wave = await cdp.evaluate(`(() => {
     const n = window.__NOEL__;
     n.state.hand.waveHistory = [];
@@ -359,9 +373,13 @@ try {
     n.state.hand.lastWave = 0;
     n.state.hand.waveUntil = 0;
     for (let i = 0; i < 10; i++) n.trackWave({ wrist: { x: 1 - (.4 + i * .008) } }, 20000 + i * 80);
-    return { fastWaveFired: fired, slowMoveFired: n.state.hand.waveUntil > 0 };
+    const slowMoveFired = n.state.hand.waveUntil > 0;
+    n.state.hand.waveHistory = [];
+    [.22,.35,.47,.46,.61,.60,.66].forEach((x,i) => n.trackWave({ wrist:{x} },30000+i*60));
+    return { fastWaveFired: fired, slowMoveFired, jitterFired: n.state.hand.waveUntil > 0 };
   })()`);
 
+  if (!wave.fastWaveFired || wave.slowMoveFired || wave.jitterFired) throw Error(JSON.stringify(wave));
   await cdp.evaluate(`(() => {
     document.querySelectorAll('.modal.open').forEach((node) => node.classList.remove('open'));
     document.querySelector('#studio')?.classList.remove('open');
@@ -398,7 +416,7 @@ try {
     register,
     own,
     social,
-    gestures,
+    gestures, edges,
     wave,
     cameraState,
     pageErrors: await cdp.evaluate('window.__pageErrors || []'),

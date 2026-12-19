@@ -15,6 +15,7 @@
 </style>
 </head>
 <body>
+<canvas id="landscape" aria-hidden="true"></canvas>
 <canvas id="scene" aria-label="3D 圣诞树场景"></canvas>
 <div class="atmosphere" aria-hidden="true"></div>
 <canvas id="snowFx" aria-hidden="true"></canvas>
@@ -56,9 +57,9 @@
 </header>
 
 <section class="identity glass" id="welcomeCard">
-  <p class="eyebrow">A shared wishing tree</p>
+  <p class="eyebrow">冬夜寄愿　·　圣诞星愿树</p>
   <h1>把心愿，<br>挂进<em>星光</em>里。</h1>
-  <p class="lede">用一只手转动、聚散这棵树，把照片挂上枝头，再给下一位来客留一句祝福。每个人都可以拥有自己的树，也可以走进别人的夜色。</p>
+  <p class="lede">登录后，挂上照片，点亮树顶的星。也可以写一封祝福，留到圣诞零点再拆开。</p>
   <div class="identity-actions">
     <button class="btn primary" id="btnStartCamera" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
@@ -149,7 +150,7 @@
         <button class="btn primary sm" id="btnCamera" type="button">开启手势</button>
       </div>
       <div class="gesture-tuning">
-        <span>识别手感</span>
+        <button class="btn sm" id="recenterHand" type="button">手腕回正</button><span>识别手感</span>
         <div class="gesture-sens" id="gestureSensitivity">
           <button data-gesture-sensitivity="stable" type="button">稳</button>
           <button data-gesture-sensitivity="standard" class="active" type="button">标准</button>
@@ -159,12 +160,12 @@
       <div class="help-list">
         <div class="help-item"><span class="h-glyph">✊</span><div><b>握拳</b>粒子聚成树</div></div>
         <div class="help-item"><span class="h-glyph">🖐</span><div><b>张开</b>散开 / 移动控制</div></div>
-        <div class="help-item"><span class="h-glyph">🤏</span><div><b>捏合</b>点按钮 / 挂照片</div></div>
-        <div class="help-item"><span class="h-glyph">☝️</span><div><b>指树顶</b>点亮星星</div></div>
+        <div class="help-item"><span class="h-glyph">🤏</span><div><b>捏合</b>点按钮 / 挂饰或照片</div></div>
+        <div class="help-item"><span class="h-glyph">☝️</span><div><b>指树顶</b>停留 0.3 秒点亮</div></div>
         <div class="help-item"><span class="h-glyph">👋</span><div><b>挥手</b>快速左右摆两下</div></div>
         <div class="help-item"><span class="h-glyph">👍</span><div><b>点赞</b>许愿烟花</div></div>
       </div>
-      <div class="music-hint" style="margin-top:10px">手左右移动：旋转视角 · 手上下移动：缩放圣诞树 · 捏合可操控整个界面</div>
+      <div class="music-hint" style="margin-top:10px">转动手腕旋转视角，上下移动缩放。捏合一次后松开，再进行下一次操作。</div>
     </div>
   </div>
   <div class="gesture-bar" id="gestureBar" role="button" tabindex="0" aria-label="展开手势面板">
@@ -183,7 +184,7 @@
 <button class="studio-tab" id="studioTab" type="button">装饰工坊 · ATELIER</button>
 <aside class="studio glass" id="studio" aria-label="装饰工坊">
   <div class="studio-head">
-    <div><h2>装饰工坊</h2><p>ATELIER · 让这棵树像你</p></div>
+    <div><h2>装饰工坊</h2><p id="studioStatus" role="status">更改会自动保存</p></div>
     <button class="studio-close" id="studioClose" type="button" aria-label="关闭装饰工坊">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
@@ -191,12 +192,53 @@
   <div class="studio-body" id="studioBody">
     <div id="studioOwner">
       <div class="setting-group">
+        <div class="setting-label"><b>冬夜画境</b><small>BACKGROUND</small></div>
+        <div class="seg" id="backgroundGrid"></div>
+      </div>
+      <div class="setting-group">
         <div class="setting-label"><b>树的色系</b><small>THEME</small></div>
         <div class="theme-grid" id="themeGrid"></div>
       </div>
       <div class="setting-group">
-        <div class="setting-label"><b>挂饰风格</b><small>ORNAMENTS</small></div>
+        <div class="setting-label"><b>挂饰混搭</b><small id="layerSummary"></small></div>
+        <div class="seg" id="ornamentMode">
+          <button type="button" class="seg-btn" id="autoMode" aria-pressed="true">自动混搭</button>
+          <button type="button" class="seg-btn" id="placeMode" aria-pressed="false">点树添加</button>
+        </div>
+        <p class="placement-tip" id="ornamentTip"></p>
         <div class="seg" id="ornamentGrid"></div>
+        <div id="ballTools" class="is-hidden">
+          <label>小球颜色 <input id="ballColor" type="color" value="#df2445"></label>
+          <div id="ballSwatches"></div>
+        </div>
+        <div id="layerControls">
+        <div class="slider-row ornament-density">
+          <label for="ornamentCount">总数</label>
+          <input type="range" id="ornamentCount" min="0" max="90" step="1" value="56">
+          <output id="ornamentTotal" for="ornamentCount">56</output>
+        </div>
+        <div id="layerRows"></div>
+        </div>
+        <div class="studio-foot">
+          <button class="btn sm" id="finishPlacing" type="button">结束添加</button>
+          <button class="btn sm" id="undoOrnament" type="button">撤回上一个</button>
+        </div>
+
+      </div>
+      <div class="setting-group">
+        <div class="setting-label"><b>粒子配色</b><button type="button" id="resetInk">跟随主题</button></div>
+        <div id="inkStops" class="seg">
+          <button class="seg-btn" type="button" data-stop="0"><i></i>树梢</button>
+          <button class="seg-btn" type="button" data-stop="1"><i></i>树底</button>
+        </div>
+        <div id="inkPlane" role="group" aria-label="拖动选择饱和度和明度"><i></i></div>
+        <input id="inkHue" aria-label="色相" type="range" min="0" max="360" step="1">
+        <div class="ink-tools">
+          <input id="inkNative" type="color" aria-label="打开系统取色器">
+          <input id="inkHex" aria-label="十六进制颜色" maxlength="7" spellcheck="false">
+          <button type="button" id="flatInk">整树同色</button>
+          <button type="button" id="flipInk">上下互换</button>
+        </div>
       </div>
       <div class="setting-group">
         <div class="setting-label"><b>树顶</b><small>TOPPER</small></div>
@@ -288,7 +330,7 @@
 <div class="modal" id="shareDialog" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="dialog-card">
     <div class="dialog-head">
-      <div><h2>把这棵树分享出去</h2><p>访客打开链接后，点击“开启手势”，浏览器才会询问摄像头权限。</p></div>
+      <div><h2>把这棵树分享出去</h2><p>朋友先看到一棵无名树，登录后即可赴约。</p></div>
       <button class="dialog-close" data-close-dialog type="button" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="dialog-body">
@@ -313,10 +355,10 @@
       <div class="help-sections">
         <div class="help-section"><h3>手势</h3>
           <div class="help-row"><span class="hg">✊</span><div><b>握拳</b>漂浮的粒子重新聚成一棵圣诞树。</div></div>
-          <div class="help-row"><span class="hg">🖐</span><div><b>张开五指</b>粒子散开漂浮；左右移动旋转视角，上下移动缩放圣诞树。</div></div>
+          <div class="help-row"><span class="hg">🖐</span><div><b>张开五指</b>粒子散开漂浮；转动手腕旋转视角，上下移动缩放圣诞树。</div></div>
           <div class="help-row"><span class="hg">🤏</span><div><b>拇指与食指捏合</b>食指稍微伸出、拇指碰食指指尖，别把四指全攥进掌心；在树面上捏合会挂上当前照片/彩球。</div></div>
           <div class="help-row"><span class="hg">☝️</span><div><b>食指指向树顶</b>点亮伯利恒之星，触发粒子爆炸。</div></div>
-          <div class="help-row"><span class="hg">👋</span><div><b>快速挥手</b>像打招呼一样左右摆两下，全屏下雪；慢慢平移只会旋转视角，不会触发下雪。</div></div>
+          <div class="help-row"><span class="hg">👋</span><div><b>快速挥手</b>像打招呼一样左右摆两下，全屏下雪；慢慢平移不会触发下雪。</div></div>
           <div class="help-row"><span class="hg">👍</span><div><b>竖起拇指</b>触发一束许愿烟花。</div></div>
         </div>
         <div class="help-section"><h3>鼠标 / 触屏</h3>

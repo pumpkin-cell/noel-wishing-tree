@@ -63,11 +63,18 @@ RESERVED_USERNAMES = {
     "static", "assets", "media", "u", "user", "users", "noel", "santa",
 }
 
+# 2026-12-25 00:00 UTC+8
+CHRISTMAS = int(datetime(2026, 12, 24, 16, tzinfo=timezone.utc).timestamp())
 THEMES = {"emerald", "crimson", "aurora", "champagne", "candy"}
-ORNAMENT_STYLES = {"classic", "candy", "ice", "starlight"}
+ORNAMENT_STYLES = {"classic", "candy", "ice", "starlight", "ball", "bell", "fan", "knot", "brocade"}
 TOPPERS = {"star", "snowflake", "comet"}
 FIREWORK_STYLES = {"gold", "rainbow", "ice", "candy", "aurora"}
 DEFAULT_TREE = {
+    "ornamentCount": 56,
+    "ornamentLayers": {"classic": 28, "brocade": 28},
+    "ballColor": "#df2445",
+    "particleColors": None,
+    "background": "jade",
     "theme": "emerald",
     "ornamentStyle": "classic",
     "topper": "star",
@@ -270,6 +277,8 @@ def init_storage() -> None:
         ):
             if name not in columns:
                 conn.execute(ddl)
+        if "visible_at" not in {r[1] for r in conn.execute("PRAGMA table_info(blessings)")}:
+            conn.execute("ALTER TABLE blessings ADD COLUMN visible_at INTEGER NOT NULL DEFAULT 0")
         upload_columns = {row[1] for row in conn.execute("PRAGMA table_info(uploads)").fetchall()}
         if "size_bytes" not in upload_columns:
             conn.execute("ALTER TABLE uploads ADD COLUMN size_bytes INTEGER NOT NULL DEFAULT 0")
@@ -342,12 +351,47 @@ def public_tree(raw) -> dict:
     tree["ornaments"] = []
     if not isinstance(raw, dict):
         return tree
+    colors = raw.get("particleColors")
+    if isinstance(colors, list) and len(colors) == 2 and all(
+        isinstance(c, str) and HEX_COLOR_RE.fullmatch(c) for c in colors
+    ):
+        tree["particleColors"] = colors
+    if raw.get("background") in ("jade", "rouge", "blue", "night"):
+        tree["background"] = raw["background"]
     theme = raw.get("theme")
     if theme in THEMES:
         tree["theme"] = theme
+    color = raw.get("ballColor")
+    if isinstance(color, str) and HEX_COLOR_RE.fullmatch(color):
+        tree["ballColor"] = color
+    count = raw.get("ornamentCount")
+    if type(count) is int:
+        tree["ornamentCount"] = min(90, max(0, count))
     style = raw.get("ornamentStyle")
-    if style in ORNAMENT_STYLES:
+    if isinstance(style, str) and style in ORNAMENT_STYLES:
         tree["ornamentStyle"] = style
+    # Old trees have only a single style and total. Keep those fields usable
+    # by older clients while validating the combined automatic ornament budget.
+    layers = raw.get("ornamentLayers")
+    valid = {}
+    remaining = 90
+    if isinstance(layers, dict):
+        for key, amount in layers.items():
+            if key in ORNAMENT_STYLES and type(amount) is int and amount > 0 and remaining:
+                valid[key] = min(remaining, amount)
+                remaining -= valid[key]
+    if not valid and layers != {}:
+        if tree["ornamentCount"]:
+            # Preserve the alternating gold baubles used by the old renderer.
+            primary = tree["ornamentStyle"]
+            accents = 0 if primary in ("ball", "brocade") else tree["ornamentCount"] // 2
+            valid[primary] = tree["ornamentCount"] - accents
+            if accents:
+                valid["brocade"] = accents
+    tree["ornamentLayers"] = valid
+    tree["ornamentCount"] = sum(valid.values())
+    if valid and tree["ornamentStyle"] not in valid:
+        tree["ornamentStyle"] = next(iter(valid))
     topper = raw.get("topper")
     if topper in TOPPERS:
         tree["topper"] = topper
@@ -368,6 +412,8 @@ def public_tree(raw) -> dict:
                 continue
             safe.append({
                 "type": kind,
+                "style": item["style"] if isinstance(item.get("style"), str)
+                and item["style"] in ORNAMENT_STYLES else None,
                 "u": round(clamp_float(item.get("u"), 0.0, 1.0, 0.5), 5),
                 "v": round(clamp_float(item.get("v"), 0.03, 0.97, 0.5), 5),
                 "scale": round(clamp_float(item.get("scale"), 0.55, 1.7, 1.0), 3),
@@ -844,10 +890,9 @@ class NoelHandler(BaseHTTPRequestHandler):
     def _get_me(self, head_only: bool) -> None:
         with db_connect() as conn:
             user = self._session_user(conn)
-            if not user:
-                self._send_json(200, empty_me(), head_only=head_only)
-                return
-            self._send_json(200, me_payload(conn, user), head_only=head_only)
+            payload = me_payload(conn, user) if user else empty_me()
+            payload["secondsToChristmas"] = max(0, CHRISTMAS - int(time.time()))
+            self._send_json(200, payload, head_only=head_only)
 
     def _register(self) -> None:
         self._check_rate("register", 200, 3600)
@@ -916,12 +961,13 @@ class NoelHandler(BaseHTTPRequestHandler):
                 raise ApiError(404, "这棵圣诞树还不存在", "not_found")
             viewer = self._session_user(conn)
             can_delete_any = bool(viewer and int(viewer["id"]) == int(row["id"]))
+            now = int(time.time())
             blessings = []
             for item in conn.execute(
                 "SELECT b.*, a.username AS author_username FROM blessings b "
-                "JOIN users a ON a.id = b.author_id WHERE b.owner_id = ? "
+                "JOIN users a ON a.id = b.author_id WHERE b.owner_id = ? AND b.visible_at <= ? "
                 "ORDER BY b.id DESC LIMIT 80",
-                (row["id"],),
+                (row["id"], now),
             ).fetchall():
                 can_delete = bool(
                     viewer and (int(viewer["id"]) == int(row["id"]) or
@@ -950,7 +996,7 @@ class NoelHandler(BaseHTTPRequestHandler):
                 "SELECT COUNT(*) FROM uploads WHERE user_id = ? AND kind = 'photo'", (row["id"],)
             ).fetchone()[0]
             total_blessings = conn.execute(
-                "SELECT COUNT(*) FROM blessings WHERE owner_id = ?", (row["id"],)
+                "SELECT COUNT(*) FROM blessings WHERE owner_id = ? AND visible_at <= ?", (row["id"], now)
             ).fetchone()[0]
             self._send_json(200, {
                 "user": user_payload(row),
@@ -960,6 +1006,7 @@ class NoelHandler(BaseHTTPRequestHandler):
                     "title": row["music_name"] or "圣诞歌",
                 } if row["music_file"] else None,
                 "blessings": blessings,
+                "canSeal": now < CHRISTMAS,
                 "stats": {
                     "blessingCount": int(total_blessings),
                     "photoCount": int(photo_count),
@@ -973,8 +1020,8 @@ class NoelHandler(BaseHTTPRequestHandler):
         with db_connect() as conn:
             rows = conn.execute(
                 "SELECT u.id, u.username, u.display_name, u.tree_json, u.created_at, "
-                "(SELECT COUNT(*) FROM blessings b WHERE b.owner_id = u.id) AS blessing_count "
-                "FROM users u ORDER BY u.created_at DESC LIMIT 100"
+                "(SELECT COUNT(*) FROM blessings b WHERE b.owner_id = u.id AND b.visible_at <= ?) AS blessing_count "
+                "FROM users u ORDER BY u.created_at DESC LIMIT 100", (int(time.time()),)
             ).fetchall()
             result = []
             for row in rows:
@@ -994,7 +1041,7 @@ class NoelHandler(BaseHTTPRequestHandler):
                 "SELECT b.id, b.text, b.author_name, b.created_at, b.owner_id, "
                 "o.username AS owner_username, o.display_name AS owner_name "
                 "FROM blessings b JOIN users o ON o.id = b.owner_id "
-                "ORDER BY b.id DESC LIMIT 24"
+                "WHERE b.visible_at <= ? ORDER BY b.id DESC LIMIT 24", (int(time.time()),)
             ).fetchall()
             items = [{
                 "id": row["id"],
@@ -1178,15 +1225,19 @@ class NoelHandler(BaseHTTPRequestHandler):
             ).fetchone()
             if not owner:
                 raise ApiError(404, "这棵圣诞树还不存在")
+            sealed = data.get("sealUntilChristmas") is True
+            if sealed and time.time() >= CHRISTMAS:
+                raise ApiError(400, "已到圣诞节，请取消封存再发布")
             cur = conn.execute(
-                "INSERT INTO blessings(owner_id, author_id, author_name, text, created_at) "
-                "VALUES (?, ?, ?, ?, ?)",
-                (owner["id"], author["id"], author["display_name"], text, now_iso()),
+                "INSERT INTO blessings(owner_id, author_id, author_name, text, created_at, visible_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (owner["id"], author["id"], author["display_name"], text, now_iso(), CHRISTMAS if sealed else 0),
             )
             conn.commit()
             blessing_id = int(cur.lastrowid)
         self._send_json(201, {
             "id": blessing_id,
+            "sealed": sealed,
             "text": text,
             "authorName": author["display_name"],
             "authorUsername": author["username"],

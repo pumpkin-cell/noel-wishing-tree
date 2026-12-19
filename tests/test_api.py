@@ -189,8 +189,12 @@ class NoelApiTest(unittest.TestCase):
         self.assertTrue(photo_url.startswith("/media/"))
 
         status, body, _ = alice.put("/api/tree", {"tree": {
+            "background": "rouge",
+            "particleColors": ["#b014F5", "#0022ff"],
             "theme": "aurora",
             "ornamentStyle": "ice",
+            "ballColor": "#33cc88",
+            "ornamentCount": 72,
             "topper": "snowflake",
             "glow": 0.55,
             "snow": 0.9,
@@ -198,13 +202,18 @@ class NoelApiTest(unittest.TestCase):
             "tagline": "今晚的雪只为你下",
             "ornaments": [
                 {"type": "photo", "url": photo_url, "u": 0.3, "v": 0.55, "scale": 1.1},
-                {"type": "bauble", "u": 0.7, "v": 0.4, "color": "#ffd479", "scale": 0.8},
+                {"type": "bauble", "style": "ball", "u": 0.7, "v": 0.4, "color": "#ffd479", "scale": 0.8},
             ],
         }})
         self.assertEqual(status, 200, body)
+        self.assertEqual(body["tree"]["background"], "rouge")
+        self.assertEqual(body["tree"]["particleColors"], ["#b014F5", "#0022ff"])
         self.assertEqual(body["tree"]["theme"], "aurora")
         self.assertEqual(body["tree"]["fireworkStyle"], "aurora")
         self.assertEqual(len(body["tree"]["ornaments"]), 2)
+        self.assertEqual(body["tree"]["ornamentCount"], 72)
+        self.assertEqual(body["tree"]["ballColor"], "#33cc88")
+        self.assertEqual(body["tree"]["ornaments"][1]["style"], "ball")
 
         bob = Client(self.base)
         bob.post("/api/register", {
@@ -277,6 +286,42 @@ class NoelApiTest(unittest.TestCase):
         })
         self.assertEqual(status, 415, body)
 
+    def test_06_palette_validation(self):
+        user = Client(self.base)
+        user.post("/api/register", {"username": "palette", "displayName": "Palette", "password": "testpassword"})
+        for style in ["bell", "knot", "fan", "ball"]:
+            status, body, _ = user.put("/api/tree", {"tree": {
+                "ornamentStyle": style, "ornamentCount": 1000, "ballColor": "invalid"
+            }})
+            self.assertEqual(status, 200)
+            self.assertEqual(body["tree"]["ornamentStyle"], style)
+            self.assertEqual(body["tree"]["ornamentCount"], 90)
+            self.assertEqual(body["tree"]["ballColor"], "#df2445")
+        for invalid in [None, ["#ffffff"], ["red", "#ff00ff"], [[], "invalid"]]:
+            status, body, _ = user.put("/api/tree", {"tree": {"particleColors": invalid}})
+            self.assertEqual(status, 200)
+            self.assertIsNone(body["tree"]["particleColors"])
+
+    def test_06_mixed_ornaments(self):
+        user = Client(self.base)
+        user.post("/api/register", {"username": "layers", "displayName": "Layers", "password": "testpassword"})
+        manual = {"type": "bauble", "style": "ball", "color": "#0011ff", "u": .3, "v": .5}
+        for layers, expected in [
+            ({"ice": 14, "classic": 17, "ball": 8}, {"ice": 14, "classic": 17, "ball": 8}),
+            ({"ice": 85, "fan": 20, "bad": 9, "ball": -1}, {"ice": 85, "fan": 5}),
+            ({}, {}),
+        ]:
+            status, _, _ = user.put("/api/tree", {"tree": {
+                "ornamentLayers": layers, "ornaments": [manual]
+            }})
+            self.assertEqual(status, 200)
+            tree = Client(self.base).get("/api/users/layers")[1]["tree"]
+            self.assertEqual(tree["ornamentLayers"], expected)
+            self.assertEqual(tree["ornamentCount"], sum(expected.values()))
+            self.assertEqual(tree["ornaments"][0]["color"], "#0011ff")
+        _, body, _ = user.put("/api/tree", {"tree": {"ornamentStyle": "ice", "ornamentCount": 17}})
+        self.assertEqual(body["tree"]["ornamentLayers"], {"ice": 9, "brocade": 8})
+
     def test_07_unauthorized_tree_write(self):
         guest = Client(self.base)
         status, body, _ = guest.put("/api/tree", {"tree": {"theme": "candy"}})
@@ -286,6 +331,47 @@ class NoelApiTest(unittest.TestCase):
         status, body, _ = guest.get("/u/alice")
         self.assertEqual(status, 200)
         self.assertIn("<!DOCTYPE html>", body.decode("utf-8"))
+
+
+class ChristmasTest(unittest.TestCase):
+    def test_midnight(self):
+        import threading
+        from unittest.mock import patch
+        sys.path.insert(0, str(ROOT))
+        import server
+        sys.path.pop(0)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.multiple(
+            server, DATA_DIR=Path(tmp), DB_PATH=Path(tmp)/"test.db",
+            UPLOAD_DIR=Path(tmp)/"uploads"
+        ), patch.object(server, "time") as clock:
+            server.init_storage()
+            httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.NoelHandler)
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                clock.time.return_value = server.CHRISTMAS - 1
+                base = f"http://127.0.0.1:{httpd.server_port}"
+                owner, sender = Client(base), Client(base)
+                for client, name in [(owner, "owner"), (sender, "sender")]:
+                    status, _, _ = client.post("/api/register", {
+                        "username": name, "displayName": name, "password": "testpassword"
+                    })
+                    self.assertEqual(status, 201)
+                path = "/api/users/owner/blessings"
+                wish = {"text": "圣诞快乐", "sealUntilChristmas": True}
+                self.assertEqual(sender.post(path, wish)[0], 201)
+                for count in (0, 1):
+                    clock.time.return_value = server.CHRISTMAS - 1 + count
+                    profile = owner.get("/api/users/owner")[1]
+                    self.assertEqual(len(profile["blessings"]), count)
+                    self.assertEqual(profile["stats"]["blessingCount"], count)
+                    self.assertEqual(len(owner.get("/api/feed")[1]["blessings"]), count)
+                    users = owner.get("/api/users")[1]["users"]
+                    self.assertEqual(sum(u["blessingCount"] for u in users), count)
+                self.assertEqual(sender.post(path, wish)[0], 400)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
 
 
 if __name__ == "__main__":

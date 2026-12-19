@@ -731,3 +731,84 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* 青黛、朱漆与描金 */
+:root{
+  --gold:#ffda93;--muted:#c3c6bd;--green:#a1e2cc;
+  --font-serif:"STSong","Songti SC","SimSun",Georgia,serif;
+}
+#landscape{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.atmosphere{background:linear-gradient(#02091580,transparent 18%,transparent 70%,#020813ac)}
+.glass,.dialog-card,.studio{
+  background:linear-gradient(125deg,rgba(12,37,40,.95),rgba(8,17,26,.92));
+  border:1px solid #d7b27568;border-radius:14px;
+  box-shadow:inset 0 0 0 4px #101c21,inset 0 0 0 5px #f4cc8128,0 18px 50px #0004;
+}
+.identity h1,.dialog-head h2,.setting-label b,.owner-head h2{font-family:var(--font-serif);letter-spacing:.05em}
+.btn.primary{color:#fff3d6;background:linear-gradient(135deg,#c74532,#87201e);border:1px solid #ffc683ab;box-shadow:inset 0 0 0 2px #942620}
+.btn.primary:hover{box-shadow:0 4px 22px #dc4b334d}
+.ink-dot{display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid #ffd99899;margin-right:7px}
+.seal-choice{display:block;font-size:12px;line-height:1.8;color:var(--gold);cursor:pointer;margin:9px 0}
+.seal-choice input{accent-color:#bc3f28;vertical-align:middle}
+
+@media(max-width:900px){
+  #welcomeCard{top:68px;padding:11px 14px}
+  #welcomeCard :is(.lede,.privacy,.eyebrow,h1 br){display:none}
+  #welcomeCard h1{font-size:18px;max-width:none;margin:0}
+  #welcomeCard .identity-actions{margin-top:8px;flex-wrap:nowrap}
+  #welcomeCard .btn{min-width:0;flex:1;padding:8px 4px}
+  #welcomeCard .text-link{margin-top:6px;font-size:11px}
+}
+
+#inkPlane{height:122px;margin:10px 0 5px;position:relative;cursor:crosshair;touch-action:none;border-radius:7px;background:linear-gradient(transparent,#000),linear-gradient(90deg,#fff,transparent),var(--hue,#0fc)}
+#inkPlane i,#inkStops i{width:16px;height:16px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #0006,0 2px 6px #0007}
+#inkPlane i{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+#inkStops [aria-pressed=true]{background:#ffc7551a;border-color:var(--gold);color:var(--gold)}
+#inkHue{width:100%;height:14px;appearance:none;border-radius:8px;margin:9px 0 14px;background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red);cursor:pointer}
+#inkHue::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:3px solid white;box-shadow:0 1px 4px #000;border-radius:50%;background:transparent}
+.ink-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ink-tools input,.ink-tools button,#resetInk{background:#ffffff08;border:1px solid #ffd47944;border-radius:6px;color:var(--gold);padding:6px;font-size:11px}
+#inkHex{width:75px;font:13px monospace;text-transform:uppercase;color:white}
+#inkNative{width:30px;height:30px;padding:1px;cursor:pointer}
+#ornamentGrid .seg-btn{justify-content:flex-start;padding:4px 6px;font-size:12px}
+#ornamentGrid canvas{width:38px;height:42px}
+#ornamentGrid .active{border-color:#ecc47b;background:linear-gradient(110deg,#8f511e66,#ffdb9f0a)}
+#studio .setting-label b{font-size:13px}
+#studio .setting-group{margin-bottom:17px}
+@media(max-width:900px){
+  #studio{top:auto;max-height:49dvh;bottom:6px}
+  #studio .studio-head{padding:9px 15px}
+  #studio .studio-body{padding:12px 15px 36px;overscroll-behavior:contain}
+  body.studio-open .identity,body.studio-open .media-dock,body.studio-open .gesture-dock{visibility:hidden}
+}
+
+#studioStatus{color:var(--gold);letter-spacing:.04em;font-size:11px}
+
+#ballTools,.ornament-density,#ballSwatches,#ballTools label{display:flex;align-items:center;gap:7px}
+#ballTools,.ornament-density{margin:12px 0;font-size:12px;color:var(--gold);justify-content:space-between}
+#ballTools{flex-wrap:wrap}
+#ballColor{width:42px;height:30px;padding:0;background:none;cursor:pointer;border:0}
+#ballSwatches button{border:1px solid #ffe4b988;border-radius:50%;width:20px;height:20px;background:radial-gradient(circle at 32% 23%,#fffe,transparent 27%,transparent 54%,#0007),var(--ball)}
+#ballSwatches button[aria-pressed=true]{outline:1px solid var(--gold);outline-offset:2px}
+#ornamentCount{min-width:0;flex:1}
+#ornamentTotal{width:25px;text-align:right}
+#placeMode[aria-pressed=true]{background:#9d281b;border-color:var(--gold)}
+#undoOrnament:disabled{opacity:.45;cursor:default}
+.placement-tip{color:var(--muted);font-size:11px;line-height:1.6;margin:8px 0}
+body.placing #scene{cursor:crosshair}
+
+.gesture-dock.open .gesture-panel{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+
+#ornamentMode{background:#0003;border-radius:10px;padding:3px}
+#ornamentMode button[aria-pressed=true]{color:#fff4d9;background:#912e25;border-color:#ecc47b99}
+#ornamentGrid .seg-btn{position:relative;gap:5px}
+#ornamentGrid .seg-btn.active::after{content:"✓";position:absolute;top:3px;right:6px;font-size:12px;color:var(--gold)}
+#layerSummary{color:var(--gold);letter-spacing:.05em}
+#layerRows{display:grid;gap:7px;margin-bottom:10px}
+.layer-row{display:grid;grid-template-columns:1fr 30px 34px 30px 32px;gap:4px;align-items:center;font-size:12px}
+.layer-row button{background:#ffe9bd0a;border:1px solid #ffe9bd38;border-radius:7px;height:30px;color:var(--gold)}
+.layer-row output{text-align:center;font-variant-numeric:tabular-nums}
+.layer-row button:disabled{opacity:.4}
+#ornamentTip{min-height:18px}
+@media(max-width:440px){#ornamentGrid .seg-btn{font-size:11px}#ornamentGrid canvas{width:30px;height:34px}}
